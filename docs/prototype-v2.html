@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>鱼渔娱 · 原型 v2</title>
+<title>鱼渔娱 · 原型 v3</title>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.454.0/dist/umd/lucide.min.js"></script>
 <style>
 :root{
@@ -16,7 +16,7 @@
 html,body{height:100%}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
-  background:#E9EBF1; color:var(--ink); display:flex; justify-content:center; align-items:flex-start;
+  background:#E9EBF1; color:var(--ink); display:flex; justify-content:center;
   padding:24px 12px; font-size:15px;
 }
 .phone{
@@ -25,149 +25,284 @@ body{
   display:flex; flex-direction:column; border:1px solid #DDE0E8;
 }
 button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit}
-/* ---------- 通用 ---------- */
 .screen{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:86px;display:none}
 .screen.on{display:block}
 .push{position:absolute;inset:0;background:var(--bg);z-index:30;transform:translateX(100%);transition:transform .28s ease;overflow-y:auto;padding-bottom:32px}
 .push.on{transform:translateX(0)}
 .toast{position:absolute;left:50%;bottom:120px;transform:translateX(-50%) translateY(10px);background:rgba(26,29,36,.92);color:#fff;padding:10px 18px;border-radius:22px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:60;white-space:nowrap}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-/* ---------- 顶部状态条 ---------- */
-.status{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
-.brand{font-weight:700;font-size:17px;letter-spacing:.5px}
-.env{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--sub);background:var(--bg);padding:6px 10px;border-radius:16px}
+/* header */
+.phead{padding:18px 20px 4px;display:flex;align-items:center;gap:12px}
+.phead h2{font-size:22px;font-weight:700}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#5865F2,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;margin-left:auto;flex:none}
+.env{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--sub);background:var(--bg);padding:6px 10px;border-radius:16px}
 .env b{color:var(--ink);font-weight:600}
-/* ---------- 问 ---------- */
-.hero{padding:28px 20px 8px}
-.hero h1{font-size:24px;line-height:34px;font-weight:700}
-.hero p{font-size:13.5px;color:var(--sub);margin-top:6px}
-.askbox{margin:16px 20px 0;background:var(--card);border-radius:20px;padding:16px;box-shadow:0 2px 10px rgba(26,29,36,.04)}
+.status{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.brand{font-weight:700;font-size:17px;letter-spacing:.5px}
+.sectlab{font-size:13px;color:var(--faint);margin:20px 24px 8px;font-weight:500}
+/* ===== 鱼页 ===== */
+.camcard{margin:14px 20px 0;background:linear-gradient(135deg,#5865F2,#7C6FF6);border-radius:22px;padding:26px 20px;color:#fff;text-align:center;box-shadow:0 8px 24px rgba(88,101,242,.28)}
+.camcard .ci{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.camcard .ct{font-size:17px;font-weight:700}
+.camcard .cs{font-size:12.5px;opacity:.85;margin-top:5px}
+.camcard .pick{display:inline-block;margin-top:12px;font-size:12.5px;background:rgba(255,255,255,.16);padding:6px 14px;border-radius:14px}
+.plancard{margin:14px 20px 0;background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 2px 8px rgba(26,29,36,.05);display:flex;align-items:center;gap:10px}
+.plancard .pi{width:38px;height:38px;border-radius:11px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;flex:none}
+.plancard .pt{font-size:14.5px;font-weight:600}
+.plancard .pm{font-size:12.5px;color:var(--sub);margin-top:2px}
+.plancard .pb{height:34px;padding:0 14px;border-radius:10px;background:var(--primary);color:#fff;font-size:13px;font-weight:600;margin-left:auto;flex:none}
+.feed{padding:0 20px;display:flex;flex-direction:column;gap:12px}
+.fcard{background:var(--card);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 8px rgba(26,29,36,.04)}
+.thumb{width:58px;height:58px;border-radius:13px;background:linear-gradient(135deg,#5865F2,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.fcard .fi{flex:1;min-width:0}
+.fcard .f1{display:flex;align-items:center;gap:7px}
+.fcard .fd{font-size:14.5px;font-weight:700}
+.fcard .lv{font-size:10.5px;background:var(--green-soft);color:var(--green);padding:1.5px 7px;border-radius:8px;font-weight:600}
+.fcard .fm{font-size:12.5px;color:var(--sub);margin-top:4px}
+.fcard .fw{font-size:11.5px;color:var(--faint);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.fcard .chev{color:var(--faint);display:flex;flex:none}
+.airfoot{margin:16px 20px 0;border-top:1px solid var(--line);padding-top:12px}
+.airrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);width:100%;padding:6px 0}
+.airrow .cnt{margin-left:auto;color:var(--faint);font-size:12.5px}
+.airlist{display:none;padding:4px 0 2px}
+.airlist.on{display:block}
+.airitem{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);padding:8px 10px;background:var(--card);border-radius:12px;margin-top:6px}
+.airitem .st{font-size:11px;color:var(--amber);background:var(--amber-soft);padding:1.5px 7px;border-radius:8px;margin-left:auto}
+/* ===== 渔页 ===== */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px}
+.mcard{background:var(--card);border-radius:16px;padding:13px 14px;box-shadow:0 2px 8px rgba(26,29,36,.04)}
+.mcard .mk{font-size:12px;color:var(--faint);display:flex;align-items:center;gap:5px}
+.mcard .mv{font-size:19px;font-weight:700;margin-top:5px}
+.mcard .mv small{font-size:12px;font-weight:500;color:var(--sub)}
+.mcard .mt{font-size:10.5px;color:var(--faint);margin-top:3px}
+.mcard .trend{font-size:11px;font-weight:600}
+.mcard .trend.down{color:var(--amber)}
+.wcard{background:var(--card);border-radius:18px;padding:14px 16px;margin:0 20px 12px;box-shadow:0 2px 8px rgba(26,29,36,.04);display:flex;align-items:center;gap:12px}
+.wcard .wi{width:42px;height:42px;border-radius:12px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;flex:none}
+.wcard .wt{font-size:15px;font-weight:700}
+.wcard .wm{font-size:12.5px;color:var(--sub);margin-top:3px}
+.wcard .wb{margin-left:auto;text-align:right;flex:none}
+.wcard .wv{font-size:13.5px;font-weight:700;color:var(--primary)}
+.wcard .wl{font-size:11px;color:var(--faint);margin-top:3px}
+.wcard .badge{font-size:11px;padding:2px 8px;border-radius:9px;background:var(--green-soft);color:var(--green);font-weight:600}
+.wcard .badge.wait{background:#F1F2F6;color:var(--sub)}
+/* ===== 娱页 ===== */
+.hero{padding:24px 20px 4px}
+.hero h1{font-size:23px;line-height:33px;font-weight:700}
+.hero p{font-size:13px;color:var(--sub);margin-top:6px}
+.askbox{margin:14px 20px 0;background:var(--card);border-radius:20px;padding:15px 16px;box-shadow:0 2px 10px rgba(26,29,36,.04)}
 .askrow{display:flex;align-items:center;gap:10px}
-.fakeinput{flex:1;font-size:15.5px;color:var(--faint);min-height:24px;line-height:24px}
+.fakeinput{flex:1;font-size:15px;color:var(--faint);min-height:24px;line-height:24px}
 .iconbtn{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--sub);flex:none}
 .iconbtn.send{background:var(--primary);color:#fff}
-.chips{display:flex;gap:8px;padding:14px 20px 0;flex-wrap:wrap}
-.chip{background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:13.5px;padding:9px 14px;border-radius:18px;transition:.15s}
+.chips{display:flex;gap:8px;padding:12px 20px 0;flex-wrap:wrap}
+.chip{background:var(--card);border:1px solid var(--line);font-size:13.5px;padding:9px 14px;border-radius:18px;transition:.15s}
 .chip:active{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
 .chip.hint{animation:pulse 1.6s ease-in-out 3}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(88,101,242,0)}50%{box-shadow:0 0 0 5px rgba(88,101,242,.18)}}
 .hintline{padding:10px 20px 0;font-size:12.5px;color:var(--faint);display:flex;align-items:center;gap:5px}
-/* 加载态 */
-.loading{margin:16px 20px 0;background:var(--card);border-radius:20px;padding:22px 18px;display:none}
+.loading{margin:14px 20px 0;background:var(--card);border-radius:20px;padding:20px 18px;display:none}
 .loading.on{display:block}
 .stage{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--sub);padding:7px 0;opacity:.35;transition:.3s}
 .stage.done{opacity:1;color:var(--ink)}
 .stage .dot{width:7px;height:7px;border-radius:50%;background:var(--primary);flex:none}
-/* 答案卡 */
-.answer{margin:16px 20px 0;background:var(--card);border-radius:20px;padding:18px;display:none;box-shadow:0 4px 16px rgba(26,29,36,.06)}
+.answer{margin:14px 20px 0;background:var(--card);border-radius:20px;padding:18px;display:none;box-shadow:0 4px 16px rgba(26,29,36,.06)}
 .answer.on{display:block;animation:up .3s ease}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .verdict{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pill{background:var(--green-soft);color:var(--green);font-size:13px;font-weight:600;padding:5px 12px;border-radius:14px}
-.pill.warn{background:var(--amber-soft);color:var(--amber)}
 .vtime{font-size:15px;font-weight:600}
-.vwhy{font-size:14.5px;color:var(--sub);margin-top:8px;line-height:22px}
+.vwhy{font-size:14px;color:var(--sub);margin-top:8px;line-height:21px}
 .conf{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;color:var(--amber);background:var(--amber-soft);padding:7px 10px;border-radius:10px}
 .conf a{color:var(--sub);text-decoration:none;margin-left:auto}
-.sect{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.sect{margin-top:14px;border-top:1px solid var(--line);padding-top:11px}
 .sect .lab{font-size:12.5px;color:var(--faint);margin-bottom:4px}
-.erow{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:14.5px;border-bottom:1px solid var(--line)}
+.erow{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:14px;border-bottom:1px solid var(--line)}
 .erow:last-child{border-bottom:none}
-.erow .k{color:var(--sub);width:56px;flex:none}
+.erow .k{color:var(--sub);width:52px;flex:none}
 .erow .v{font-weight:600}
 .erow .t{color:var(--faint);font-size:12px;margin-left:auto}
-.erow .t.up{color:var(--green)}
-.erow .t.down{color:var(--red)}
-.recipe{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:12px 14px;margin-top:6px;font-size:14.5px}
+.erow .t.up{color:var(--green)} .erow .t.down{color:var(--red)}
+.recipe{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:12px 14px;margin-top:6px;font-size:14px}
 .recipe .badge{font-size:11.5px;color:var(--green);background:var(--green-soft);padding:2px 8px;border-radius:10px}
-.acts{display:flex;gap:10px;margin-top:16px}
+.acts{display:flex;gap:10px;margin-top:14px}
 .btn{height:46px;border-radius:14px;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;flex:1}
 .btn.primary{background:var(--primary);color:#fff}
 .btn.ghost{background:var(--bg);color:var(--sub);flex:none;padding:0 14px;font-weight:500}
-/* ---------- 记 ---------- */
-.pagehead{padding:20px 20px 4px}
-.pagehead h2{font-size:22px;font-weight:700}
-.seg{display:flex;gap:6px;margin:14px 20px 0;background:#E9EBF2;border-radius:12px;padding:4px}
-.seg button{flex:1;height:36px;border-radius:9px;font-size:14px;color:var(--sub);font-weight:500}
-.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-.list{padding:14px 20px 0;display:flex;flex-direction:column;gap:12px}
-.item{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 2px 8px rgba(26,29,36,.04)}
-.item .row1{display:flex;align-items:center;gap:8px}
-.item .date{font-size:15px;font-weight:700}
-.item .meta{font-size:13.5px;color:var(--sub);margin-top:5px}
-.item .state{font-size:12px;padding:3px 9px;border-radius:10px;margin-left:auto;flex:none}
-.state.wait{background:var(--primary-soft);color:var(--primary)}
-.state.done{background:var(--green-soft);color:var(--green)}
-.item .row2{display:flex;align-items:center;margin-top:12px;gap:10px}
-.mini{height:36px;padding:0 16px;border-radius:11px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:5px}
-.mini.fill{background:var(--primary);color:#fff}
-.mini.plain{color:var(--sub);background:var(--bg)}
-.item .chev{margin-left:auto;color:var(--faint);display:flex}
-.thumb{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#5865F2,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
-.empty{margin:40px 20px;text-align:center;color:var(--sub);font-size:14.5px;line-height:24px}
-.empty .btn{display:inline-flex;margin-top:14px;padding:0 22px;flex:none}
-/* ---------- 我 ---------- */
-.meid{margin:20px;background:var(--card);border-radius:18px;padding:18px;display:flex;align-items:center;gap:14px}
-.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#5865F2,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px}
-.meid .nm{font-size:16.5px;font-weight:700}
+/* ===== 我 ===== */
+.meid{margin:16px 20px;background:var(--card);border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px}
+.mavatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#5865F2,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px}
+.meid .nm{font-size:16px;font-weight:700}
 .meid .tag{font-size:12.5px;color:var(--sub);margin-top:3px}
-.group{margin:0 20px 14px;background:var(--card);border-radius:18px;overflow:hidden}
-.grow{display:flex;align-items:center;gap:10px;padding:15px 16px;font-size:14.5px;border-bottom:1px solid var(--line)}
+.group{margin:0 20px 12px;background:var(--card);border-radius:18px;overflow:hidden}
+.grow{display:flex;align-items:center;gap:10px;padding:14px 16px;font-size:14.5px;border-bottom:1px solid var(--line)}
 .grow:last-child{border-bottom:none}
-.grow .rv{margin-left:auto;color:var(--faint);font-size:13.5px;display:flex;align-items:center;gap:4px}
-.glab{font-size:12.5px;color:var(--faint);margin:18px 24px 8px}
-/* ---------- TabBar ---------- */
+.grow .rv{margin-left:auto;color:var(--faint);font-size:13px;display:flex;align-items:center;gap:4px}
+/* ===== TabBar ===== */
 .tabbar{position:absolute;left:0;right:0;bottom:0;height:76px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:8px}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--faint);font-size:11px}
 .tab.on{color:var(--primary)}
 .tab svg{width:23px;height:23px}
-/* ---------- 回填 Sheet ---------- */
+/* ===== Sheets ===== */
 .mask{position:absolute;inset:0;background:rgba(26,29,36,.4);z-index:40;opacity:0;pointer-events:none;transition:.25s}
 .mask.on{opacity:1;pointer-events:auto}
-.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;z-index:50;transform:translateY(100%);transition:transform .3s ease;padding:20px 20px 28px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;z-index:50;transform:translateY(100%);transition:transform .3s ease;padding:20px 20px 28px;max-height:88%;overflow-y:auto}
 .sheet.on{transform:translateY(0)}
 .sheet .sh{display:flex;align-items:center;font-size:15.5px;font-weight:700}
 .sheet .sh .x{margin-left:auto;color:var(--faint);display:flex}
-.q{margin-top:16px}
-.q .qt{font-size:14px;color:var(--sub);margin-bottom:9px}
+.q{margin-top:14px}
+.q .qt{font-size:13.5px;color:var(--sub);margin-bottom:8px}
 .opts{display:flex;gap:8px;flex-wrap:wrap}
 .opt{border:1.5px solid var(--line);background:var(--bg);padding:9px 16px;border-radius:13px;font-size:14.5px;transition:.15s}
 .opt.sel{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);font-weight:600}
-.addphoto{margin-top:16px;border:1.5px dashed #D5D9E4;border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--faint);font-size:14px;width:100%}
-.sheet .btn{margin-top:18px;height:48px}
-/* ---------- 渔获详情 + 解读卡 ---------- */
+.sheet .btn{margin-top:16px;height:48px}
+/* 采集预填卡 */
+.caphead{display:flex;align-items:center;gap:10px;background:var(--primary-soft);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--primary);font-weight:600}
+.caphead .sp{margin-left:auto;font-size:11.5px;font-weight:500;opacity:.75}
+.capgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.cap{background:var(--bg);border-radius:13px;padding:10px 12px}
+.cap .ck{font-size:11.5px;color:var(--faint)}
+.cap .cv{font-size:14.5px;font-weight:700;margin-top:3px}
+.cap .cv small{font-size:11px;color:var(--sub);font-weight:500}
+.cap .cv .ai{font-size:10.5px;color:var(--primary);background:var(--primary-soft);padding:1px 6px;border-radius:7px;margin-left:5px;font-weight:600}
+.cap .cv .edit{font-size:11px;color:var(--primary);font-weight:600;margin-left:6px}
+.cap.wide{grid-column:1/3}
+.capnote{font-size:11.5px;color:var(--faint);margin-top:10px;display:flex;gap:5px;align-items:flex-start;line-height:16px}
+.addphoto{margin-top:14px;border:1.5px dashed #D5D9E4;border-radius:14px;padding:13px;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--faint);font-size:14px;width:100%}
+/* 详情 */
 .dhead{height:52px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;font-weight:600;font-size:16px}
 .dhead .back{display:flex;color:var(--ink)}
-.hero-img{height:210px;background:linear-gradient(135deg,#5865F222,#8B5CF633),linear-gradient(135deg,#5865F2,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff}
-.hero-img svg{width:64px;height:64px;opacity:.9}
-.facts{margin:16px 20px 0;background:var(--card);border-radius:18px;padding:16px;display:flex;justify-content:space-around}
+.hero-img{height:200px;background:linear-gradient(135deg,#5865F2,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff}
+.hero-img svg{width:60px;height:60px;opacity:.9}
+.facts{margin:14px 20px 0;background:var(--card);border-radius:18px;padding:14px;display:flex;justify-content:space-around}
 .fact{text-align:center}
-.fact .n{font-size:19px;font-weight:700}
-.fact .l{font-size:12px;color:var(--faint);margin-top:3px}
-.read{margin:14px 20px 0;background:var(--card);border-radius:18px;padding:16px;border:1.5px solid var(--primary-soft)}
+.fact .n{font-size:18px;font-weight:700}
+.fact .l{font-size:11.5px;color:var(--faint);margin-top:3px}
+.read{margin:12px 20px 0;background:var(--card);border-radius:18px;padding:16px;border:1.5px solid var(--primary-soft)}
 .read .rt{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--primary)}
-.read .concl{font-size:16.5px;font-weight:700;margin-top:9px}
-.frow{display:flex;align-items:flex-start;gap:9px;padding:9px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.read .concl{font-size:16px;font-weight:700;margin-top:8px}
+.frow{display:flex;align-items:flex-start;gap:9px;padding:8px 0;font-size:14px;border-bottom:1px solid var(--line)}
 .frow:last-of-type{border-bottom:none}
 .ftag{font-size:11.5px;padding:2px 8px;border-radius:9px;flex:none;margin-top:1px}
 .ftag.up{background:var(--green-soft);color:var(--green)}
-.ftag.down{background:var(--red-soft);color:var(--red)}
 .ftag.mid{background:#F1F2F6;color:var(--sub)}
 .frow .fd{color:var(--sub);font-size:13px;margin-top:2px;line-height:19px}
-.hist{background:var(--bg);border-radius:12px;padding:11px 13px;font-size:13.5px;color:var(--sub);margin-top:10px;line-height:20px}
+.hist{background:var(--bg);border-radius:12px;padding:10px 13px;font-size:13px;color:var(--sub);margin-top:10px;line-height:19px}
 .hist b{color:var(--ink)}
 .aitag{font-size:11px;color:var(--faint);margin-top:8px;display:flex;align-items:center;gap:4px}
-.read .btn{margin-top:13px;height:44px}
+.read .btn{margin-top:12px;height:44px}
 </style>
 </head>
 <body>
 <div class="phone">
 
-  <!-- ═══════════ 问 ═══════════ -->
-  <div class="screen on" id="s-ask">
+  <!-- ═══════════ 鱼（拍照采集 + 渔获流） ═══════════ -->
+  <div class="screen" id="s-fish">
+    <div class="phead"><h2>鱼</h2><button class="avatar" onclick="openMe()">钓</button></div>
+
+    <div class="camcard" onclick="openCap()">
+      <div class="ci"><i data-lucide="camera" style="width:28px"></i></div>
+      <div class="ct">拍鱼获，自动记下一切</div>
+      <div class="cs">鱼种识别 · 地点 · 天气气压 · 时间，一次拍全</div>
+      <span class="pick">或从相册选</span>
+    </div>
+
+    <div class="plancard" id="plancard">
+      <div class="pi"><i data-lucide="calendar-check" style="width:19px"></i></div>
+      <div>
+        <div class="pt">明天 · 千岛湖 · 翘嘴</div>
+        <div class="pm">6:00–9:00 · 当时建议：去（置信中）</div>
+      </div>
+      <button class="pb" onclick="openSheet()">回填</button>
+    </div>
+
+    <div class="sectlab">渔获</div>
+    <div class="feed" id="feed">
+      <div class="fcard" onclick="openDetail()">
+        <div class="thumb"><i data-lucide="fish" style="width:26px"></i></div>
+        <div class="fi">
+          <div class="f1"><span class="fd">10/19 · 千岛湖</span><span class="lv">L2</span></div>
+          <div class="fm">鲫鱼 · 3 尾 · 参考 42cm</div>
+          <div class="fw"><span>18℃ · 1010hPa</span><span>6:00–8:30</span><span>腥香拉饵</span></div>
+        </div>
+        <span class="chev"><i data-lucide="chevron-right" style="width:18px"></i></span>
+      </div>
+    </div>
+
+    <div class="airfoot">
+      <button class="airrow" onclick="document.getElementById('airlist').classList.toggle('on')">
+        <i data-lucide="circle-slash" style="width:15px;color:#9CA3AF"></i>
+        空军 / 未出钓记录
+        <span class="cnt">1 条 · 也计入判断 <i data-lucide="chevron-down" style="width:13px;vertical-align:-2px"></i></span>
+      </button>
+      <div class="airlist" id="airlist">
+        <div class="airitem"><i data-lucide="cloud-off" style="width:15px;color:#9CA3AF"></i>10/05 太湖 · 空军 · 午后 14:00 到<span class="st">已解读</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ 渔（当前可查 + 钓点 + 配方） ═══════════ -->
+  <div class="screen" id="s-skill">
+    <div class="phead"><h2>渔</h2><button class="avatar" onclick="openMe()">钓</button></div>
+
+    <div class="sectlab" style="margin-top:8px">当前可查 · 今天杭州</div>
+    <div class="mgrid">
+      <div class="mcard">
+        <div class="mk"><i data-lucide="gauge" style="width:13px"></i>气压</div>
+        <div class="mv">1009 <small>hPa</small></div>
+        <div class="mt"><span class="trend down">↓ 24h 降 3</span> · 10:00 更新</div>
+      </div>
+      <div class="mcard">
+        <div class="mk"><i data-lucide="thermometer" style="width:13px"></i>气温</div>
+        <div class="mv">18 <small>℃</small></div>
+        <div class="mt">10:00 更新</div>
+      </div>
+      <div class="mcard">
+        <div class="mk"><i data-lucide="wind" style="width:13px"></i>风</div>
+        <div class="mv">东南 <small>2 级</small></div>
+        <div class="mt"><span class="trend down">午后转 4 级</span></div>
+      </div>
+      <div class="mcard">
+        <div class="mk"><i data-lucide="waves" style="width:13px"></i>水温</div>
+        <div class="mv">19 <small>℃</small></div>
+        <div class="mt">推算 · 依据气温</div>
+      </div>
+    </div>
+
+    <div class="sectlab">钓点 · 按今天的条件</div>
+    <div class="wcard">
+      <div class="wi"><i data-lucide="map-pin" style="width:20px"></i></div>
+      <div><div class="wt">千岛湖 · 东岸湾口</div><div class="wm">12km · 背风 · 近 30 天实证 ×3</div></div>
+      <div class="wb"><div class="wv">适合</div><div class="wl">点开看地图</div></div>
+    </div>
+    <div class="wcard">
+      <div class="wi"><i data-lucide="map-pin" style="width:20px"></i></div>
+      <div><div class="wt">太湖 · 北岸铧尖</div><div class="wm">18km · 水深 · 实证 ×1</div></div>
+      <div class="wb"><div class="wv" style="color:#F79009">一般</div><div class="wl">样本少</div></div>
+    </div>
+
+    <div class="sectlab">配方 · 钓友验证</div>
+    <div class="wcard">
+      <div class="wi"><i data-lucide="flask-conical" style="width:20px"></i></div>
+      <div><div class="wt">腥香拉饵 · 翘嘴/鲫鱼</div><div class="wm">静水 · 水深 1.5–3m · 秋季</div></div>
+      <div class="wb"><span class="badge">验证 12 次</span></div>
+    </div>
+    <div class="wcard">
+      <div class="wi"><i data-lucide="flask-conical" style="width:20px"></i></div>
+      <div><div class="wt">清淡谷物 · 鲫鱼</div><div class="wm">走水 · 秋季</div></div>
+      <div class="wb"><span class="badge wait">待验证</span></div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+
+  <!-- ═══════════ 娱（AI 决策） ═══════════ -->
+  <div class="screen on" id="s-fun">
     <div class="status">
       <div class="brand">鱼渔娱</div>
-      <div class="env"><i data-lucide="map-pin" style="width:14px"></i>杭州 <b>18℃</b> · <b>1009hPa</b> <i data-lucide="trending-down" style="width:14px;color:#F79009"></i></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="env"><i data-lucide="map-pin" style="width:13px"></i>杭州 <b>18℃</b> · <b>1009hPa</b> <i data-lucide="trending-down" style="width:13px;color:#F79009"></i></div>
+        <button class="avatar" style="margin-left:0" onclick="openMe()">钓</button>
+      </div>
     </div>
 
     <div class="hero">
@@ -226,79 +361,34 @@ button{font-family:inherit;border:none;background:none;cursor:pointer;color:inhe
         <button class="btn ghost">改条件</button>
       </div>
     </div>
+    <div style="height:10px"></div>
   </div>
 
-  <!-- ═══════════ 记 ═══════════ -->
-  <div class="screen" id="s-recall">
-    <div class="pagehead"><h2>记</h2></div>
-    <div class="seg">
-      <button class="on" id="seg-plan" onclick="seg(0)">计划 <span id="pc">0</span></button>
-      <button id="seg-catch" onclick="seg(1)">渔获 <span id="cc">1</span></button>
+  <!-- ═══════════ 我（push） ═══════════ -->
+  <div class="push" id="me">
+    <div class="dhead">
+      <button class="back" onclick="closeMe()"><i data-lucide="arrow-left" style="width:22px"></i></button>
+      我
     </div>
-
-    <div class="list" id="planlist">
-      <div class="empty" id="planempty">
-        还没有计划。<br>去问一句，把答案存下来。
-        <button class="btn primary" onclick="tab(0)"><i data-lucide="message-circle" style="width:17px"></i>去问</button>
-      </div>
-      <div class="item" id="plancard" style="display:none">
-        <div class="row1">
-          <span class="date">明天 · 千岛湖</span>
-          <span class="state wait" id="planstate">待出钓</span>
-        </div>
-        <div class="meta">翘嘴 · 6:00–9:00 · 当时建议：去（置信中）</div>
-        <div class="row2">
-          <button class="mini fill" onclick="openSheet()"><i data-lucide="clipboard-check" style="width:15px"></i>回填结果</button>
-          <button class="mini plain">看地图</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="list" id="catchlist" style="display:none">
-      <div class="item" onclick="openDetail()">
-        <div class="row1" style="display:flex;gap:12px;align-items:center">
-          <div class="thumb"><i data-lucide="fish" style="width:28px"></i></div>
-          <div style="flex:1">
-            <div class="row1"><span class="date">10/19 · 千岛湖</span><span class="state done">已解读</span></div>
-            <div class="meta">3 尾 · 最大 42cm · 腥香拉饵</div>
-          </div>
-          <span class="chev"><i data-lucide="chevron-right" style="width:18px"></i></span>
-        </div>
-      </div>
-      <div class="item" style="display:none" id="catchnew">
-        <div class="row1" style="display:flex;gap:12px;align-items:center">
-          <div class="thumb" style="background:linear-gradient(135deg,#9CA3AF,#6B7280)"><i data-lucide="cloud-off" style="width:26px"></i></div>
-          <div style="flex:1">
-            <div class="row1"><span class="date">明天 · 千岛湖</span><span class="state wait">空军</span></div>
-            <div class="meta">已回填 · 等你补一张照片升 L2</div>
-          </div>
-          <span class="chev"><i data-lucide="chevron-right" style="width:18px"></i></span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════ 我 ═══════════ -->
-  <div class="screen" id="s-me">
-    <div class="pagehead"><h2>我</h2></div>
     <div class="meid">
-      <div class="avatar">钓</div>
+      <div class="mavatar">钓</div>
       <div><div class="nm">钓友 · 本机模式</div><div class="tag">数据只存在这台设备上</div></div>
     </div>
-    <div class="glab">我的出钓</div>
+    <div class="sectlab">我的出钓</div>
     <div class="group">
+      <div class="grow">AI 出钓画像<span class="rv">样本不足，回填 3 次后解锁 <i data-lucide="chevron-right" style="width:16px"></i></span></div>
+      <div class="grow">贡献度<span class="rv">样本 8 条 · 实证 ×3 <i data-lucide="chevron-right" style="width:16px"></i></span></div>
       <div class="grow">常用水域<span class="rv">千岛湖 · 太湖 <i data-lucide="chevron-right" style="width:16px"></i></span></div>
       <div class="grow">偏好<span class="rv">台钓 · 鲫鱼 <i data-lucide="chevron-right" style="width:16px"></i></span></div>
-      <div class="grow">AI 出钓画像<span class="rv">样本不足，回填 3 次后解锁 <i data-lucide="chevron-right" style="width:16px"></i></span></div>
     </div>
-    <div class="glab">其他</div>
+    <div class="sectlab">其他</div>
     <div class="group">
       <div class="grow">数据来源与免责<span class="rv"><i data-lucide="chevron-right" style="width:16px"></i></span></div>
-      <div class="grow">关于鱼渔娱<span class="rv">v2 原型 <i data-lucide="chevron-right" style="width:16px"></i></span></div>
+      <div class="grow">关于鱼渔娱<span class="rv">v3 原型 <i data-lucide="chevron-right" style="width:16px"></i></span></div>
     </div>
   </div>
 
-  <!-- ═══════════ 渔获详情（push） ═══════════ -->
+  <!-- ═══════════ 渔获详情 + AI 解读（push） ═══════════ -->
   <div class="push" id="detail">
     <div class="dhead">
       <button class="back" onclick="closeDetail()"><i data-lucide="arrow-left" style="width:22px"></i></button>
@@ -307,7 +397,7 @@ button{font-family:inherit;border:none;background:none;cursor:pointer;color:inhe
     <div class="hero-img"><i data-lucide="fish"></i></div>
     <div class="facts">
       <div class="fact"><div class="n">3 尾</div><div class="l">数量</div></div>
-      <div class="fact"><div class="n">42cm</div><div class="l">最大</div></div>
+      <div class="fact"><div class="n">42cm</div><div class="l">参考尺寸</div></div>
       <div class="fact"><div class="n">6:00–8:30</div><div class="l">窗口</div></div>
       <div class="fact"><div class="n">L2</div><div class="l">证据</div></div>
     </div>
@@ -319,11 +409,56 @@ button{font-family:inherit;border:none;background:none;cursor:pointer;color:inhe
       <div class="frow"><span class="ftag mid">中性</span><div><b>饵料</b><div class="fd">腥香拉饵（已验证 12 次 · 本水域样本）</div></div></div>
       <div class="hist">你的历史：<b>6:00–8:30 出钓 3 次，全部有鱼获</b>；14:00 后出钓 4 次全空军。</div>
       <div class="aitag"><i data-lucide="info" style="width:13px"></i>基于你的 7 条样本 · AI 推断仅供参考</div>
-      <button class="btn primary" onclick="closeDetail();tab(0)">按这个窗口再约一次</button>
+      <button class="btn primary" onclick="closeDetail();tab(2)">按这个窗口再约一次</button>
     </div>
   </div>
 
-  <!-- ═══════════ 回填 Sheet ═══════════ -->
+  <!-- ═══════════ 拍照采集预填 Sheet ═══════════ -->
+  <div class="mask" id="capmask" onclick="closeCap()"></div>
+  <div class="sheet" id="capsheet">
+    <div class="sh">扫描结果 · 确认即存
+      <button class="x" onclick="closeCap()"><i data-lucide="x" style="width:20px"></i></button>
+    </div>
+    <div class="caphead" style="margin-top:12px">
+      <i data-lucide="sparkles" style="width:15px"></i>
+      已自动采集 6 项
+      <span class="sp">1.2s</span>
+    </div>
+    <div class="capgrid">
+      <div class="cap">
+        <div class="ck">鱼种</div>
+        <div class="cv">鲫鱼<span class="ai">AI 94%</span></div>
+      </div>
+      <div class="cap">
+        <div class="ck">参考尺寸</div>
+        <div class="cv">约 32cm<span class="edit">可改</span></div>
+      </div>
+      <div class="cap">
+        <div class="ck">地点</div>
+        <div class="cv">千岛湖 · 东岸<small> GPS</small></div>
+      </div>
+      <div class="cap">
+        <div class="ck">时间</div>
+        <div class="cv">今天 16:42<small> 自动</small></div>
+      </div>
+      <div class="cap wide">
+        <div class="ck">当时的天气（和风回查）</div>
+        <div class="cv">18℃ · 1009hPa · 东南 2 级<small> 晴</small></div>
+      </div>
+      <div class="cap">
+        <div class="ck">水温</div>
+        <div class="cv">19℃<small> 推算</small></div>
+      </div>
+      <div class="cap">
+        <div class="ck">饵料（可选）</div>
+        <div class="cv" style="color:#9CA3AF;font-weight:500;font-size:13px">未关联计划，可补填</div>
+      </div>
+    </div>
+    <div class="capnote"><i data-lucide="shield-check" style="width:13px;flex:none;margin-top:1px"></i>分享只显示水域名，不显示坐标；AI 识别结果仅供参考，可修改。</div>
+    <button class="btn primary" onclick="saveCap()">存入鱼获</button>
+  </div>
+
+  <!-- ═══════════ 回填 Sheet（计划） ═══════════ -->
   <div class="mask" id="mask" onclick="closeSheet()"></div>
   <div class="sheet" id="sheet">
     <div class="sh">明天 · 千岛湖 · 翘嘴
@@ -345,17 +480,17 @@ button{font-family:inherit;border:none;background:none;cursor:pointer;color:inhe
         <button class="opt" onclick="pick(this)">没用</button>
       </div>
     </div>
-    <button class="addphoto"><i data-lucide="camera" style="width:17px"></i>加一张照片（升 L2 证据）</button>
+    <button class="addphoto"><i data-lucide="camera" style="width:17px"></i>钓到了？拍一张升 L2 证据</button>
     <button class="btn primary" onclick="saveBackfill()">保存</button>
   </div>
 
   <div class="toast" id="toast"></div>
 
-  <!-- ═══════════ TabBar ═══════════ -->
+  <!-- ═══════════ TabBar：鱼 / 渔 / 娱 ═══════════ -->
   <div class="tabbar">
-    <button class="tab on" id="t0" onclick="tab(0)"><i data-lucide="message-circle"></i>问</button>
-    <button class="tab" id="t1" onclick="tab(1)"><i data-lucide="notebook-pen"></i>记</button>
-    <button class="tab" id="t2" onclick="tab(2)"><i data-lucide="user"></i>我</button>
+    <button class="tab" id="t0" onclick="tab(0)"><i data-lucide="fish"></i>鱼</button>
+    <button class="tab" id="t1" onclick="tab(1)"><i data-lucide="waves"></i>渔</button>
+    <button class="tab on" id="t2" onclick="tab(2)"><i data-lucide="sparkles"></i>娱</button>
   </div>
 </div>
 
@@ -363,18 +498,20 @@ button{font-family:inherit;border:none;background:none;cursor:pointer;color:inhe
 function icons(){ if(window.lucide) lucide.createIcons(); }
 window.addEventListener('load', ()=>{ icons(); setTimeout(icons, 300); });
 
-const screens=['s-ask','s-recall','s-me'];
+const screens=['s-fish','s-skill','s-fun'];
 function tab(i){
   screens.forEach((s,k)=>document.getElementById(s).classList.toggle('on',k===i));
   [0,1,2].forEach(k=>document.getElementById('t'+k).classList.toggle('on',k===i));
-  closeDetail();
+  closeDetail(); closeMe();
 }
 function toast(msg){
   const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on');
-  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),1800);
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2200);
 }
-/* ---- 问：加载三段 → 答案卡 ---- */
-let asked=false;
+/* 我 */
+function openMe(){document.getElementById('me').classList.add('on');icons();}
+function closeMe(){document.getElementById('me').classList.remove('on');}
+/* 娱：问 → 答案卡 */
 function ask(q){
   if(q) document.getElementById('fakeinput').textContent=q;
   document.getElementById('answer').classList.remove('on');
@@ -386,39 +523,41 @@ function ask(q){
   setTimeout(()=>{
     L.classList.remove('on');
     document.getElementById('answer').classList.add('on');
-    asked=true; icons();
+    icons();
     document.getElementById('answer').scrollIntoView({behavior:'smooth',block:'center'});
   },1050);
 }
-function savePlan(){
-  document.getElementById('pc').textContent='1';
-  document.getElementById('planempty').style.display='none';
-  document.getElementById('plancard').style.display='block';
-  toast('已加入「记」');
-  setTimeout(()=>tab(1),900);
+function savePlan(){ toast('已加入「鱼」· 计划'); }
+/* 鱼：拍照采集 */
+function openCap(){document.getElementById('capmask').classList.add('on');document.getElementById('capsheet').classList.add('on');icons();}
+function closeCap(){document.getElementById('capmask').classList.remove('on');document.getElementById('capsheet').classList.remove('on');}
+let capDone=false;
+function saveCap(){
+  closeCap();
+  if(!capDone){
+    capDone=true;
+    const el=document.createElement('div');
+    el.className='fcard'; el.onclick=openDetail;
+    el.innerHTML='<div class="thumb"><i data-lucide="fish" style="width:26px"></i></div>'+
+      '<div class="fi"><div class="f1"><span class="fd">今天 · 千岛湖</span><span class="lv">L2</span></div>'+
+      '<div class="fm">鲫鱼 · 1 尾 · 参考 32cm</div>'+
+      '<div class="fw"><span>18℃ · 1009hPa</span><span>16:42</span><span>AI 94%</span></div></div>'+
+      '<span class="chev"><i data-lucide="chevron-right" style="width:18px"></i></span>';
+    document.getElementById('feed').prepend(el);
+    icons();
+  }
+  toast('存下了 · 6 项已自动记录');
 }
-/* ---- 记 ---- */
-function seg(i){
-  document.getElementById('seg-plan').classList.toggle('on',i===0);
-  document.getElementById('seg-catch').classList.toggle('on',i===1);
-  document.getElementById('planlist').style.display=i===0?'flex':'none';
-  document.getElementById('catchlist').style.display=i===1?'flex':'none';
-}
+/* 鱼：回填 */
 function openSheet(){document.getElementById('mask').classList.add('on');document.getElementById('sheet').classList.add('on');}
 function closeSheet(){document.getElementById('mask').classList.remove('on');document.getElementById('sheet').classList.remove('on');}
-function pick(btn){
-  [...btn.parentElement.children].forEach(b=>b.classList.remove('sel'));
-  btn.classList.add('sel');
-}
+function pick(btn){ [...btn.parentElement.children].forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); }
 function saveBackfill(){
   closeSheet();
-  const st=document.getElementById('planstate');
-  st.textContent='已回填 · 空军'; st.className='state done';
-  document.querySelector('#plancard .row2').innerHTML='<button class="mini plain">看当时的建议</button>';
-  document.getElementById('catchnew').style.display='block';
-  document.getElementById('cc').textContent='2';
+  document.getElementById('plancard').style.display='none';
   toast('记下了，下次会更准');
 }
+/* 详情 */
 function openDetail(){document.getElementById('detail').classList.add('on');icons();}
 function closeDetail(){document.getElementById('detail').classList.remove('on');}
 </script>
