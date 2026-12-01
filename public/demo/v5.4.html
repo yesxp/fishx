@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鱼渔娱 · 原型 v5.4</title>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.454.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{
+  --bg:#F5F6FA; --card:#FFFFFF; --ink:#1A1D24; --sub:#4B5563; --faint:#646B79;
+  --line:#ECEEF3; --primary:#5865F2; --primary-ink:#464FD8; --primary-soft:#EEF0FF;
+  --green:#0A7A4E; --green-soft:#E7F8F0; --amber:#B45309; --amber-soft:#FEF3E2;
+  --red:#C72A31; --red-soft:#FDECEC; --neutral:#F1F2F6;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+  background:#E9EBF1;color:var(--ink);display:flex;justify-content:center;padding:24px 12px;font-size:15px}
+.phone{width:414px;max-width:100%;height:860px;background:var(--bg);border-radius:36px;
+  box-shadow:0 24px 60px rgba(26,29,36,.18);overflow:hidden;position:relative;
+  display:flex;flex-direction:column;border:1px solid #DDE0E8}
+button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:86px;display:none}
+.screen.on{display:block}
+.push{position:absolute;inset:0;background:var(--bg);z-index:30;transform:translateX(100%);
+  transition:transform .28s ease;overflow-y:auto;padding-bottom:32px}
+.push.on{transform:translateX(0)}
+.toast{position:absolute;left:50%;bottom:120px;transform:translateX(-50%) translateY(10px);
+  background:rgba(26,29,36,.92);color:#fff;padding:10px 18px;border-radius:22px;font-size:13.5px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:60;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+/* header */
+.phead{padding:18px 20px 4px;display:flex;align-items:center;gap:12px}
+.phead h2{font-size:22px;font-weight:700}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#5865F2,#6F5AF0);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;margin-left:auto;flex:none}
+.status{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 20px;
+  background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.brand{font-weight:700;font-size:17px;letter-spacing:.5px}
+.env{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--sub);background:var(--bg);padding:6px 10px;border-radius:16px}
+.env b{color:var(--ink);font-weight:600}
+.sectlab{font-size:13px;color:var(--faint);margin:20px 24px 8px;font-weight:500;display:flex;align-items:center}
+.sectlab .rt{margin-left:auto;font-size:12px;font-weight:400}
+/* ===== 鱼页 ===== */
+.camcard{margin:14px 20px 0;background:linear-gradient(135deg,#5865F2,#6F5AF0);border-radius:22px;
+  padding:24px 20px;color:#fff;text-align:center;box-shadow:0 8px 24px rgba(26,29,36,.16)}
+.camcard .ci{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.18);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.camcard .ct{font-size:17px;font-weight:700}
+.camcard .cs{font-size:12.5px;opacity:1;margin-top:5px;color:#FFFFFF}
+.camcard .pick{display:inline-block;margin-top:12px;font-size:12.5px;background:rgba(16,20,40,.25);padding:6px 14px;border-radius:14px}
+.plancard{margin:14px 20px 0;background:var(--card);border-radius:18px;padding:14px 16px;
+  box-shadow:0 1px 2px rgba(26,29,36,.05);display:flex;align-items:center;gap:10px}
+.plancard .pi{width:38px;height:38px;border-radius:11px;background:var(--neutral);color:#4B5563;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.plancard .pt{font-size:14.5px;font-weight:600}
+.plancard .pm{font-size:12.5px;color:var(--sub);margin-top:2px}
+.plancard .pb{height:44px;padding:0 16px;border-radius:11px;background:var(--primary);color:#fff;
+  font-size:13.5px;font-weight:600;margin-left:auto;flex:none}
+/* 分段 */
+.seg{display:flex;gap:6px;margin:16px 20px 0;background:#E9EBF2;border-radius:12px;padding:4px}
+.seg button{flex:1;height:40px;border-radius:9px;font-size:14px;color:var(--sub);font-weight:500}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.feed{padding:12px 20px 0;display:flex;flex-direction:column;gap:12px}
+.fcard{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 1px 2px rgba(26,29,36,.05)}
+.fcard .top{display:flex;gap:12px;align-items:center}
+.thumb{width:58px;height:58px;border-radius:13px;background:linear-gradient(135deg,#5865F2,#6F5AF0);
+  display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.thumb.gray{background:linear-gradient(135deg,#9AA1AE,#767E8C)}
+.fcard .fi{flex:1;min-width:0}
+.fcard .f1{display:flex;align-items:center;gap:7px}
+.fcard .fd{font-size:14.5px;font-weight:700}
+.lv{font-size:12px;background:var(--green-soft);color:var(--green);padding:1.5px 7px;border-radius:8px;font-weight:600}
+.lv.l1{background:var(--neutral);color:var(--sub)}
+.fcard .fm{font-size:12.5px;color:var(--sub);margin-top:4px}
+.fcard .fw{font-size:12px;color:var(--faint);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
+.rel{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.rel span{font-size:12px;background:var(--primary-soft);color:var(--primary-ink);padding:3px 9px;border-radius:9px;font-weight:500}
+.rel span.gray{background:var(--neutral);color:var(--sub)}
+.who{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--sub);margin-bottom:9px}
+.who .wa{width:24px;height:24px;border-radius:50%;background:var(--neutral);display:flex;align-items:center;
+  justify-content:center;font-size:11px;color:var(--sub);font-weight:600}
+.social{display:flex;align-items:center;gap:18px;margin-top:11px;border-top:1px solid var(--line);padding-top:9px}
+.social button{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--sub);min-height:44px;padding:0 2px}
+.social button.liked{color:var(--red)}
+.social .sp{margin-left:auto;font-size:12px;color:var(--faint)}
+.airfoot{margin:14px 20px 0;border-top:1px solid var(--line);padding-top:8px}
+.airrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);width:100%;padding:11px 0;min-height:44px}
+.airrow .cnt{margin-left:auto;color:var(--faint);font-size:12.5px}
+.airlist{display:none;padding:4px 0 2px}
+.airlist.on{display:block}
+.airitem{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);padding:10px;background:var(--card);border-radius:12px;margin-top:6px}
+.airitem .st{font-size:12px;color:var(--amber);background:var(--amber-soft);padding:1.5px 7px;border-radius:8px;margin-left:auto}
+/* ===== 渔页 ===== */
+.famtabs{display:flex;gap:8px;padding:12px 20px 0;overflow-x:auto}
+.famtabs::-webkit-scrollbar{display:none}
+.famtab{flex:none;padding:11px 18px;border-radius:22px;background:var(--card);border:1px solid var(--line);
+  font-size:14.5px;color:var(--sub);min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.famtab.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+.scenes{display:flex;gap:8px;padding:12px 20px 0;flex-wrap:wrap}
+.scene{padding:8px 15px;border-radius:17px;background:var(--card);border:1px solid var(--line);font-size:13.5px;color:var(--sub);min-height:44px;display:flex;align-items:center}
+.scene.on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary-ink);font-weight:600}
+.newbie{margin:16px 20px 0;background:#0A7A4E;border-radius:18px;
+  padding:16px;color:#fff;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(26,29,36,.10)}
+.newbie .ni{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:none}
+.newbie .nt{font-size:15px;font-weight:700}
+.newbie .ns{font-size:12.5px;opacity:1;margin-top:3px}
+.newbie .nc{margin-left:auto;flex:none;opacity:.9}
+.tcard{background:var(--card);border-radius:18px;padding:15px 16px;margin:0 20px 12px;
+  box-shadow:0 1px 2px rgba(26,29,36,.05)}
+.tcard .tt{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.tcard .tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tcard .tags span{font-size:12px;background:var(--neutral);color:var(--sub);padding:3px 9px;border-radius:9px}
+.tcard .tmeta{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:var(--faint)}
+.tcard .vbadge{font-size:12px;font-weight:600;color:var(--green);background:var(--green-soft);padding:3px 9px;border-radius:9px}
+.tcard .vbadge.wait{background:var(--neutral);color:var(--sub)}
+.tcard .src{margin-left:auto;color:var(--primary-ink);font-weight:600;display:flex;align-items:center;gap:3px}
+.arealist{display:none}
+.arealist.on{display:block}
+.frow2{display:flex;align-items:center;gap:9px;padding:10px 20px 0}
+.frow2 .flab{font-size:12px;color:var(--faint);flex:none;width:24px;font-weight:500}
+.frow2 .scenes{padding:0;gap:7px;flex:1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.frow2 .scenes::-webkit-scrollbar{display:none}
+.frow2 .scene{flex:none}
+/* 统一内容卡：视频/图文同一套壳，媒体区只换内容 */
+.ucard{background:var(--card);border-radius:18px;overflow:hidden;margin:0 20px 12px;box-shadow:0 1px 2px rgba(26,29,36,.05)}
+.ucard .media{position:relative;aspect-ratio:16/9;background:#242A36;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ucard .media.imgph{background:#E3E7EF;color:#767E8C;cursor:default}
+.play{width:52px;height:52px;border-radius:50%;background:rgba(16,20,40,.5);display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.85)}
+.pbadge{position:absolute;top:10px;left:10px;font-size:11.5px;font-weight:600;color:#fff;padding:3px 9px;border-radius:9px;z-index:2}
+.pbadge.dy{background:#161823}
+.pbadge.bl{background:#007A9E}
+.dur{position:absolute;bottom:9px;right:10px;font-size:11.5px;color:#fff;background:rgba(16,20,40,.6);padding:2px 8px;border-radius:9px;z-index:2}
+.imgph .dur{background:rgba(75,85,99,.8)}
+.vif{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:3}
+.ucard .body{padding:12px 14px 13px}
+.ut{font-size:15px;font-weight:700;line-height:21px}
+.umeta{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
+.mtag{font-size:12px;background:var(--neutral);color:var(--sub);padding:3px 9px;border-radius:9px}
+.umeta .st{margin-left:auto;font-size:12px;color:var(--faint);white-space:nowrap;font-weight:500}
+.sectlab.sortrow{margin:14px 20px 8px;min-height:44px;align-items:center;gap:8px}
+.sname{font-size:13px;color:var(--faint);font-weight:500}
+.sorts{margin-left:auto;display:flex;gap:4px}
+.sorts button{height:44px;padding:0 11px;font-size:12.5px;color:var(--faint);border-radius:11px}
+.sorts button.on{background:var(--primary-soft);color:var(--primary-ink);font-weight:600}
+.ctmedia{position:relative;aspect-ratio:16/9;background:#242A36}
+.ctmedia.imgph{background:#E3E7EF;color:#767E8C;display:flex;align-items:center;justify-content:center}
+.ctbody{padding:14px 20px 2px}
+.ctbody .ut{font-size:17px;line-height:24px}
+.srcline{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
+.srcline .srctxt{font-size:12.5px;color:var(--faint)}
+.srclink{margin-left:auto;font-size:13px;color:var(--primary-ink);font-weight:600;display:flex;align-items:center;gap:3px;text-decoration:none;min-height:44px;align-self:center}
+.ctdesc{font-size:14px;color:var(--sub);line-height:21px;margin-top:10px}
+.acts2{display:flex;gap:10px;padding:14px 20px 26px}
+.ucard{cursor:pointer}
+/* ===== 娱页 ===== */
+.hero{padding:16px 20px 0}
+.hero h1{font-size:21px;line-height:30px;font-weight:700}
+.hero p{font-size:13px;color:var(--sub);margin-top:5px}
+.alert{margin:14px 20px 0;background:var(--primary-soft);border-radius:18px;padding:14px 16px;
+  display:flex;align-items:center;gap:12px;border:1px solid #DFE3FF}
+.alert .ai{width:38px;height:38px;border-radius:11px;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.alert .at{font-size:14.5px;font-weight:700;color:var(--ink)}
+.alert .as{font-size:12.5px;color:var(--sub);margin-top:2px}
+.alert .ab{height:40px;padding:0 14px;border-radius:11px;background:var(--primary);color:#fff;
+  font-size:13px;font-weight:600;margin-left:auto;flex:none}
+.askbox{margin:14px 20px 0;background:var(--card);border-radius:20px;padding:15px 16px;box-shadow:0 1px 2px rgba(26,29,36,.05)}
+.askrow{display:flex;align-items:center;gap:10px}
+.fakeinput{flex:1;font-size:15px;color:var(--faint);min-height:24px;line-height:24px}
+.iconbtn{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);color:var(--sub);flex:none}
+.iconbtn.send{background:var(--primary);color:#fff}
+.chips{display:flex;gap:8px;padding:12px 20px 0;flex-wrap:wrap}
+.chip{background:var(--card);border:1px solid var(--line);font-size:13.5px;padding:12px 16px;
+  border-radius:18px;min-height:44px;display:inline-flex;align-items:center;transition:.15s}
+.chip:active{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-ink)}
+.loading{margin:14px 20px 0;background:var(--card);border-radius:20px;padding:20px 18px;display:none}
+.loading.on{display:block}
+.stage{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--faint);padding:7px 0;transition:.3s}
+.stage.done{color:var(--ink);font-weight:600}
+.stage .dot{width:7px;height:7px;border-radius:50%;background:var(--primary);flex:none}
+.answer{margin:14px 20px 0;background:var(--card);border-radius:20px;padding:18px;display:none;
+  box-shadow:0 2px 10px rgba(26,29,36,.07)}
+.answer.on{display:block;animation:up .3s ease}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.verdict{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{background:var(--green-soft);color:var(--green);font-size:13px;font-weight:600;padding:5px 12px;border-radius:14px}
+.vtime{font-size:15px;font-weight:600}
+.vwhy{font-size:14px;color:var(--sub);margin-top:8px;line-height:21px}
+.conf{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;color:var(--amber);
+  background:var(--amber-soft);padding:7px 10px;border-radius:10px}
+.sect{margin-top:14px;border-top:1px solid var(--line);padding-top:11px}
+.sect .lab{font-size:12.5px;color:var(--faint);margin-bottom:4px}
+.erow{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.erow:last-child{border-bottom:none}
+.erow .k{color:var(--sub);width:52px;flex:none}
+.erow .v{font-weight:600}
+.erow .t{color:var(--faint);font-size:12px;margin-left:auto}
+.erow .t.up{color:var(--green)}.erow .t.down{color:var(--amber)}
+.acts{display:flex;gap:10px;margin-top:14px}
+.btn{height:46px;border-radius:14px;font-size:15px;font-weight:600;display:flex;align-items:center;
+  justify-content:center;gap:6px;flex:1;width:100%}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.ghost{background:var(--bg);color:var(--sub);flex:none;width:auto;padding:0 14px;font-weight:500}
+/* 情报 6 宫格 */
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 20px}
+.mcell{background:var(--card);border-radius:16px;padding:12px 10px;text-align:center;box-shadow:0 1px 2px rgba(26,29,36,.05)}
+.mcell .mk{font-size:12px;color:var(--faint);display:flex;align-items:center;justify-content:center;gap:4px}
+.mcell .mv{font-size:17px;font-weight:700;margin-top:5px}
+.mcell .mv small{font-size:11.5px;font-weight:500;color:var(--sub)}
+.mcell .mt{font-size:12px;color:var(--faint);margin-top:3px}
+.mcell .mt.warn{color:var(--amber);font-weight:600}
+/* 最佳时段 */
+.slots{margin:12px 20px 0;background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(26,29,36,.05)}
+.slots .sh2{font-size:13px;color:var(--faint);margin-bottom:9px}
+.slotrow{display:flex;align-items:center;gap:9px;font-size:13.5px;padding:6px 0}
+.slotrow .tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:9px}
+.tag.good{background:var(--green-soft);color:var(--green)}
+.tag.bad{background:var(--red-soft);color:var(--red)}
+.slotrow .bar{flex:1;height:8px;border-radius:4px;background:var(--neutral);position:relative;overflow:hidden}
+.slotrow .bar i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--green);opacity:.75}
+.slotrow .bar i.bad{background:var(--red);opacity:.6}
+.slotrow .tm{width:92px;flex:none;font-weight:600;font-size:13px}
+/* 钓点行 */
+.wrow{background:var(--card);border-radius:16px;padding:14px 16px;margin:0 20px 10px;
+  box-shadow:0 1px 2px rgba(26,29,36,.05);display:flex;align-items:center;gap:12px}
+.wrow .wi{width:40px;height:40px;border-radius:12px;background:var(--neutral);color:#4B5563;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.wrow .wt{font-size:14.5px;font-weight:700}
+.wrow .wm{font-size:12.5px;color:var(--sub);margin-top:2px}
+.wrow .wv{margin-left:auto;text-align:right;flex:none;font-size:13.5px;font-weight:700;color:var(--green)}
+.wrow .wv.warn{color:var(--amber)}
+.wrow .wl{font-size:12px;color:var(--faint);margin-top:2px;font-weight:400}
+/* ===== 我 ===== */
+.meid{margin:16px 20px;background:var(--card);border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px}
+.mavatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#5865F2,#6F5AF0);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px}
+.meid .nm{font-size:16px;font-weight:700}
+.meid .tag{font-size:12.5px;color:var(--sub);margin-top:3px}
+.group{margin:0 20px 12px;background:var(--card);border-radius:18px;overflow:hidden}
+.grow{display:flex;align-items:center;gap:10px;padding:15px 16px;font-size:14.5px;border-bottom:1px solid var(--line);min-height:48px}
+.grow:last-child{border-bottom:none}
+.grow .rv{margin-left:auto;color:var(--faint);font-size:13px;display:flex;align-items:center;gap:4px}
+/* ===== TabBar ===== */
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:76px;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;z-index:20;
+  padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:var(--faint);font-size:12px}
+.tab.on{color:var(--primary-ink);font-weight:600}
+.tab.on svg{stroke-width:2.6}
+.tab svg{width:23px;height:23px}
+/* ===== Sheets ===== */
+.mask{position:absolute;inset:0;background:rgba(26,29,36,.4);z-index:40;opacity:0;pointer-events:none;transition:.25s}
+.mask.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;z-index:50;
+  transform:translateY(100%);transition:transform .3s ease;padding:20px 20px 28px;max-height:90%;overflow-y:auto}
+.sheet.on{transform:translateY(0)}
+.sheet::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:#DDE0E8;margin:0 auto 12px}
+.sheet .sh{display:flex;align-items:center;font-size:15.5px;font-weight:700}
+.sheet .sh .x{margin-left:auto;color:var(--faint);display:flex}
+.q{margin-top:14px}
+.q .qt{font-size:13.5px;color:var(--sub);margin-bottom:8px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{border:1.5px solid var(--line);background:var(--bg);padding:12px 16px;border-radius:13px;
+  font-size:14.5px;min-height:44px;display:inline-flex;align-items:center;transition:.15s}
+.opt.sel{border-color:var(--primary);background:var(--primary-soft);color:var(--primary-ink);font-weight:600}
+.sheet .btn{margin-top:16px;height:48px}
+.addphoto{margin-top:14px;border:1.5px dashed #D5D9E4;border-radius:14px;padding:13px;display:flex;
+  align-items:center;justify-content:center;gap:7px;color:var(--faint);font-size:14px;width:100%;min-height:48px}
+/* 发布即所得：三关联 */
+.caphead{display:flex;align-items:center;gap:10px;background:var(--primary-soft);border-radius:14px;
+  padding:11px 12px;font-size:13px;color:var(--primary-ink);font-weight:600}
+.caphead .sp{margin-left:auto;font-size:12px;font-weight:500;opacity:.75}
+.relb{background:var(--bg);border-radius:14px;padding:12px 14px;margin-top:10px;opacity:.35;
+  transform:translateY(6px);transition:.35s}
+.relb.on{opacity:1;transform:none}
+.relb .rk{font-size:12px;color:var(--faint);display:flex;align-items:center;gap:6px}
+.relb .rvv{font-size:14.5px;font-weight:700;margin-top:5px;line-height:21px}
+.relb .rvv small{font-size:12px;color:var(--sub);font-weight:500}
+.relb .go{font-size:12.5px;color:var(--primary-ink);font-weight:600;margin-top:6px;display:inline-flex;align-items:center;gap:3px}
+.capgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cap{background:var(--bg);border-radius:13px;padding:10px 12px}
+.cap .ck{font-size:12px;color:var(--faint)}
+.cap .cv{font-size:14.5px;font-weight:700;margin-top:3px}
+.cap .cv small{font-size:11.5px;color:var(--sub);font-weight:500}
+.cap .cv .ai{font-size:12px;color:var(--primary-ink);background:var(--primary-soft);padding:1px 6px;border-radius:7px;margin-left:5px;font-weight:600}
+.cap .cv .edit{font-size:12px;color:var(--primary-ink);font-weight:600;margin-left:6px}
+.capnote{font-size:12px;color:var(--faint);margin-top:10px;display:flex;gap:5px;align-items:flex-start;line-height:17px}
+/* 详情 */
+.dhead{height:52px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--card);
+  border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;font-weight:600;font-size:16px}
+.dhead .back{display:flex;color:var(--ink)}
+.hero-img{height:190px;background:linear-gradient(135deg,#5865F2,#6F5AF0);display:flex;align-items:center;justify-content:center;color:#fff}
+.hero-img svg{width:58px;height:58px;opacity:.9}
+.dsec{margin:12px 20px 0;background:var(--card);border-radius:18px;padding:15px 16px;box-shadow:0 1px 2px rgba(26,29,36,.05)}
+.dsec .dh{font-size:13px;color:var(--faint);display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.dsec .dh .more{margin-left:auto;color:var(--primary-ink);font-weight:600}
+.factrow{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.factrow:last-child{border-bottom:none}
+.factrow .fk{color:var(--sub)}
+.factrow .fv{font-weight:600}
+.read .concl{font-size:16px;font-weight:700;margin-top:4px}
+.frow{display:flex;align-items:flex-start;gap:9px;padding:8px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.frow:last-of-type{border-bottom:none}
+.ftag{font-size:12px;padding:2px 8px;border-radius:9px;flex:none;margin-top:1px}
+.ftag.up{background:var(--green-soft);color:var(--green)}
+.ftag.mid{background:var(--neutral);color:var(--sub)}
+.frow .fd{color:var(--sub);font-size:13px;margin-top:2px;line-height:19px}
+.hist{background:var(--bg);border-radius:12px;padding:10px 13px;font-size:13px;color:var(--sub);margin-top:10px;line-height:19px}
+.hist b{color:var(--ink)}
+.aitag{font-size:12px;color:var(--faint);margin-top:8px;display:flex;align-items:center;gap:4px}
+/* 质量底线 */
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+button:focus-visible,[onclick]:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- ═══════════ 鱼：图鉴 + 发布引擎 ═══════════ -->
+  <div class="screen on" id="s-fish">
+    <div class="phead"><h2>鱼</h2><button class="avatar" onclick="openMe()">钓</button></div>
+
+    <div class="camcard" onclick="openCap()">
+      <div class="ci"><i data-lucide="camera" style="width:28px"></i></div>
+      <div class="ct">拍鱼获，得到它的全部世界</div>
+      <div class="cs">鱼种百科 · 配方线组 · 钓点天气，一次拍全</div>
+      <span class="pick">或从相册选</span>
+    </div>
+
+    <div class="plancard" id="plancard">
+      <div class="pi"><i data-lucide="calendar-check" style="width:19px"></i></div>
+      <div>
+        <div class="pt">明天 · 千岛湖 · 翘嘴</div>
+        <div class="pm">6:00–9:00 · 当时建议：去（把握中）</div>
+      </div>
+      <button class="pb" onclick="openSheet()">记结果</button>
+    </div>
+
+    <div class="seg">
+      <button class="on" id="seg-mine" onclick="seg(0)">我的图鉴</button>
+      <button id="seg-all" onclick="seg(1)">逛图鉴</button>
+    </div>
+
+    <div class="feed" id="feed-mine">
+      <div class="fcard" onclick="openDetail()">
+        <div class="top">
+          <div class="thumb"><i data-lucide="fish" style="width:26px"></i></div>
+          <div class="fi">
+            <div class="f1"><span class="fd">鲫鱼</span><span class="lv">有图</span></div>
+            <div class="fm">10/19 · 千岛湖 · 3 尾 · 参考 42cm</div>
+            <div class="fw"><span>18℃ · 1010hPa</span><span>6:00–8:30</span></div>
+          </div>
+          <i data-lucide="chevron-right" style="width:18px;color:#646B79"></i>
+        </div>
+        <div class="rel"><span>📖 百科已生成</span><span>🎣 腥香拉饵</span><span>📍 东岸湾口</span></div>
+      </div>
+      <div class="fcard">
+        <div class="top">
+          <div class="thumb gray"><i data-lucide="fish" style="width:26px"></i></div>
+          <div class="fi">
+            <div class="f1"><span class="fd">翘嘴</span><span class="lv l1">无图</span></div>
+            <div class="fm">10/05 · 太湖 · 1 尾 · 参考 38cm</div>
+            <div class="fw"><span>空军后第 1 尾</span><span>14:20</span></div>
+          </div>
+          <i data-lucide="chevron-right" style="width:18px;color:#646B79"></i>
+        </div>
+        <div class="rel"><span>📖 百科已生成</span><span class="gray">配方未关联</span><span>📍 北岸铧尖</span></div>
+      </div>
+    </div>
+
+    <div class="feed" id="feed-all" style="display:none">
+      <div class="fcard">
+        <div class="who"><span class="wa">王</span>老王 · 千岛湖 · 今天 16:42</div>
+        <div class="top">
+          <div class="thumb"><i data-lucide="fish" style="width:26px"></i></div>
+          <div class="fi">
+            <div class="f1"><span class="fd">鲫鱼</span><span class="lv">L2</span></div>
+            <div class="fm">2 尾 · 参考 35cm · 18℃ · 1009hPa</div>
+            <div class="fw"><span>腥香拉饵 · 台钓/野钓</span></div>
+          </div>
+        </div>
+        <div class="rel"><span>🎣 配方：腥香拉饵</span><span>📍 东岸湾口</span></div>
+        <div class="social">
+          <button onclick="like(this)"><i data-lucide="heart" style="width:17px"></i>赞 12</button>
+          <button><i data-lucide="message-circle" style="width:17px"></i>评论 3</button>
+          <button><i data-lucide="share-2" style="width:17px"></i>转发</button>
+          <span class="sp">用同款配方 →</span>
+        </div>
+      </div>
+      <div class="fcard">
+        <div class="who"><span class="wa">刘</span>江边小刘 · 富春江 · 昨天</div>
+        <div class="top">
+          <div class="thumb"><i data-lucide="fish" style="width:26px"></i></div>
+          <div class="fi">
+            <div class="f1"><span class="fd">翘嘴</span><span class="lv">L2</span></div>
+            <div class="fm">1 尾 · 参考 45cm · 傍晚窗口</div>
+            <div class="fw"><span>米诺 · 路亚/野钓</span></div>
+          </div>
+        </div>
+        <div class="social">
+          <button onclick="like(this)"><i data-lucide="heart" style="width:17px"></i>赞 5</button>
+          <button><i data-lucide="message-circle" style="width:17px"></i>评论 1</button>
+          <button><i data-lucide="share-2" style="width:17px"></i>转发</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="airfoot">
+      <button class="airrow" onclick="document.getElementById('airlist').classList.toggle('on')">
+        <i data-lucide="circle-slash" style="width:15px;color:#646B79"></i>
+        空军 / 未出钓记录
+        <span class="cnt">1 条 · 也计入判断 <i data-lucide="chevron-down" style="width:13px;vertical-align:-2px"></i></span>
+      </button>
+      <div class="airlist" id="airlist">
+        <div class="airitem"><i data-lucide="cloud-off" style="width:15px;color:#646B79"></i>10/05 太湖 · 空军 · 午后 14:00 到<span class="st">已解读</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ 渔：技法库 ═══════════ -->
+  <div class="screen" id="s-skill">
+    <div class="phead"><h2>渔</h2><button class="avatar" onclick="openMe()">钓</button></div>
+
+    <div class="famtabs">
+      <button class="famtab on" onclick="area(this,'a-bait')">饵料</button>
+      <button class="famtab" onclick="area(this,'a-line')">线漂</button>
+      <button class="famtab" onclick="area(this,'a-rod')">竿轮</button>
+      <button class="famtab" onclick="area(this,'a-gear')">周边</button>
+      <button class="famtab" onclick="area(this,'a-skill')">技法</button>
+    </div>
+    <div class="frow2"><span class="flab">钓法</span>
+      <div class="scenes" id="row-fam">
+        <button class="scene on" onclick="pickOne(this,'#row-fam .scene')">全部</button>
+        <button class="scene" onclick="pickOne(this,'#row-fam .scene')">台钓</button>
+        <button class="scene" onclick="pickOne(this,'#row-fam .scene')">路亚</button>
+        <button class="scene" onclick="pickOne(this,'#row-fam .scene')">海钓</button>
+      </div>
+    </div>
+    <div class="frow2"><span class="flab">场景</span>
+      <div class="scenes" id="row-scene">
+        <button class="scene on" onclick="pickOne(this,'#row-scene .scene')">全部</button>
+        <button class="scene" onclick="pickOne(this,'#row-scene .scene')">黑坑</button>
+        <button class="scene" onclick="pickOne(this,'#row-scene .scene')">野钓</button>
+        <button class="scene" onclick="pickOne(this,'#row-scene .scene')">水库</button>
+        <button class="scene" onclick="pickOne(this,'#row-scene .scene')">河道</button>
+      </div>
+    </div>
+
+    <div class="newbie">
+      <div class="ni"><i data-lucide="graduation-cap" style="width:21px"></i></div>
+      <div>
+        <div class="nt">新手从这开始</div>
+        <div class="ns">台钓 · 野钓 → 入门三件套：配方 + 线组 + 竿轮</div>
+      </div>
+      <span class="nc"><i data-lucide="chevron-right" style="width:20px"></i></span>
+    </div>
+
+    <div class="sectlab sortrow" id="arealabel"><span class="sname">饵料</span>
+  <span class="sorts">
+    <button class="on" onclick="sortFeed(this,'t')">实测最多</button>
+    <button onclick="sortFeed(this,'l')">最多点赞</button>
+    <button onclick="sortFeed(this,'n')">最新</button>
+  </span>
+</div>
+    <div class="arealist on" id="a-bait">
+    <div class="ucard" data-cid="c1" data-t="14" data-l="156" data-n="1" onclick="openContent(this)">
+      <div class="media vc">
+        <span class="pbadge dy">抖音</span>
+        <div class="play"><i data-lucide="play" style="width:22px;fill:#fff"></i></div>
+        <span class="dur">00:58</span>
+      </div>
+      <div class="body">
+        <div class="ut">野钓经典老三样：蓝鲫 + 速攻 + 九一八，3 步开饵</div>
+        <div class="umeta"><span class="mtag">开饵</span><span class="mtag">台钓</span><span class="mtag">野钓</span><span class="st">实测 14 · 赞 156</span></div>
+      </div>
+    </div>
+    <div class="ucard" data-cid="c2" data-t="12" data-l="42" data-n="3" onclick="openContent(this)">
+      <div class="media imgph"><i data-lucide="image" style="width:32px"></i><span class="dur">1/3</span></div>
+      <div class="body">
+        <div class="ut">秋冬鲫鱼饵料状态对照表：搓饵 / 拉饵 / 散炮怎么选</div>
+        <div class="umeta"><span class="mtag">配方</span><span class="mtag">台钓</span><span class="mtag">水库</span><span class="st">实测 12 · 赞 42</span></div>
+      </div>
+    </div>
+    <div class="ucard" data-cid="c3" data-t="9" data-l="243" data-n="2" onclick="openContent(this)">
+      <div class="media vc">
+        <span class="pbadge bl">B站</span>
+        <div class="play"><i data-lucide="play" style="width:22px;fill:#fff"></i></div>
+        <span class="dur">03:12</span>
+      </div>
+      <div class="body">
+        <div class="ut">新手必学：野战蓝鲫开饵教程（状态一次成型）</div>
+        <div class="umeta"><span class="mtag">开饵</span><span class="mtag">台钓</span><span class="mtag">新手</span><span class="st">实测 9 · 赞 243</span></div>
+      </div>
+    </div>
+    <div class="ucard" data-cid="c4" data-t="8" data-l="30" data-n="4" onclick="openContent(this)">
+      <div class="media imgph"><i data-lucide="image" style="width:32px"></i></div>
+      <div class="body">
+        <div class="ut">打窝量对照：野钓三小时该打多少窝</div>
+        <div class="umeta"><span class="mtag">打窝</span><span class="mtag">野钓</span><span class="st">实测 8 · 赞 30</span></div>
+      </div>
+    </div>
+    <div class="ucard" data-cid="c5" data-t="5" data-l="88" data-n="5" onclick="openContent(this)">
+      <div class="media imgph"><i data-lucide="image" style="width:32px"></i></div>
+      <div class="body">
+        <div class="ut">腥香拉饵配方（秋季野钓鲫鱼）</div>
+        <div class="umeta"><span class="mtag">配方</span><span class="mtag">台钓</span><span class="mtag">野钓</span><span class="st">实测 5 · 赞 88</span></div>
+      </div>
+    </div>
+    </div>
+    <div class="arealist" id="a-line">
+    <div class="ucard" data-cid="l1" data-t="7" data-l="310" data-n="1" onclick="openContent(this)">
+      <div class="media vc">
+        <span class="pbadge bl">B站</span>
+        <div class="play"><i data-lucide="play" style="width:22px;fill:#fff"></i></div>
+        <span class="dur">04:28</span>
+      </div>
+      <div class="body">
+        <div class="ut">程宁《浮标语言》：调漂与抓口（合集 44 集）</div>
+        <div class="umeta"><span class="mtag">调漂</span><span class="mtag">台钓</span><span class="st">实测 7 · 赞 310</span></div>
+      </div>
+    </div>
+    <div class="ucard" data-cid="l2" data-t="6" data-l="64" data-n="2" onclick="openContent(this)">
+      <div class="media imgph"><i data-lucide="image" style="width:32px"></i><span class="dur">1/3</span></div>
+      <div class="body">
+        <div class="ut">调四钓二三步（图解）</div>
+        <div class="umeta"><span class="mtag">浮漂</span><span class="mtag">台钓</span><span class="st">实测 6 · 赞 64</span></div>
+      </div>
+    </div>
+    <div class="ucard" data-cid="l3" data-t="4" data-l="37" data-n="3" onclick="openContent(this)">
+      <div class="media imgph"><i data-lucide="image" style="width:32px"></i></div>
+      <div class="body">
+        <div class="ut">吃铅量按水深怎么配</div>
+        <div class="umeta"><span class="mtag">选漂</span><span class="mtag">台钓</span><span class="mtag">水库</span><span class="st">实测 4 · 赞 37</span></div>
+      </div>
+    </div>
+    </div>
+    <div class="arealist" id="a-rod">
+    <div class="ucard" data-cid="r1" data-t="3" data-l="51" data-n="1" onclick="openContent(this)">
+      <div class="media imgph"><i data-lucide="image" style="width:32px"></i></div>
+      <div class="body">
+        <div class="ut">路亚入门轮：2500 型纺车轮 + 1.5 号 PE 怎么配</div>
+        <div class="umeta"><span class="mtag">竿轮</span><span class="mtag">路亚</span><span class="mtag">野钓</span><span class="st">实测 3 · 赞 51</span></div>
+      </div>
+    </div>
+    <div class="ucard" data-cid="r2" data-t="2" data-l="44" data-n="2" onclick="openContent(this)">
+      <div class="media imgph"><i data-lucide="image" style="width:32px"></i></div>
+      <div class="body">
+        <div class="ut">台钓竿怎么选：3.6m 与 4.5m 调性差别</div>
+        <div class="umeta"><span class="mtag">竿轮</span><span class="mtag">台钓</span><span class="st">实测 2 · 赞 44</span></div>
+      </div>
+    </div>
+    </div>
+    <div class="arealist" id="a-gear">
+    <div class="ucard" data-cid="g1" data-t="4" data-l="66" data-n="1" onclick="openContent(this)">
+      <div class="media imgph"><i data-lucide="image" style="width:32px"></i></div>
+      <div class="body">
+        <div class="ut">钓箱还是钓椅？新手怎么选</div>
+        <div class="umeta"><span class="mtag">配件</span><span class="mtag">野钓</span><span class="st">实测 4 · 赞 66</span></div>
+      </div>
+    </div>
+    <div class="ucard" data-cid="g2" data-t="2" data-l="29" data-n="2" onclick="openContent(this)">
+      <div class="media imgph"><i data-lucide="image" style="width:32px"></i></div>
+      <div class="body">
+        <div class="ut">夜钓灯参数速查：流明与续航</div>
+        <div class="umeta"><span class="mtag">配件</span><span class="mtag">夜钓</span><span class="st">实测 2 · 赞 29</span></div>
+      </div>
+    </div>
+    </div>
+    <div class="arealist" id="a-skill">
+    <div class="ucard" data-cid="s1" data-t="5" data-l="188" data-n="1" onclick="openContent(this)">
+      <div class="media vc">
+        <span class="pbadge bl">B站</span>
+        <div class="play"><i data-lucide="play" style="width:22px;fill:#fff"></i></div>
+        <span class="dur">08:00</span>
+      </div>
+      <div class="body">
+        <div class="ut">新手第一次钓鱼全流程：抛竿 · 找底 · 调漂</div>
+        <div class="umeta"><span class="mtag">新手</span><span class="mtag">台钓</span><span class="st">实测 5 · 赞 188</span></div>
+      </div>
+    </div>
+    <div class="ucard" data-cid="s2" data-t="4" data-l="73" data-n="2" onclick="openContent(this)">
+      <div class="media imgph"><i data-lucide="image" style="width:32px"></i></div>
+      <div class="body">
+        <div class="ut">抛投不炸线的三个要点（路亚）</div>
+        <div class="umeta"><span class="mtag">技法</span><span class="mtag">路亚</span><span class="st">实测 4 · 赞 73</span></div>
+      </div>
+    </div>
+    </div>
+<div style="height:8px"></div>
+  </div>
+
+  <!-- ═══════════ 娱：情报 + AI 判断 ═══════════ -->
+  <div class="screen" id="s-fun">
+    <div class="status">
+      <div class="brand">鱼渔娱</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="env"><i data-lucide="map-pin" style="width:13px"></i>杭州 <b>18℃</b> · <b>1009hPa</b> <i data-lucide="trending-down" style="width:13px;color:#B45309"></i></div>
+        <button class="avatar" style="margin-left:0" onclick="openMe()">钓</button>
+      </div>
+    </div>
+
+    <div class="hero">
+      <h1>今天能不能去钓？</h1>
+      <p>客观信息我们盯，判断给结论</p>
+    </div>
+
+    <div class="alert">
+      <div class="ai"><i data-lucide="bell" style="width:19px"></i></div>
+      <div>
+        <div class="at">明早 6 点气压稳 · 你的黄金窗口</div>
+        <div class="as">基于你的出钓记录 · 千岛湖</div>
+      </div>
+      <button class="ab" onclick="savePlan()">存为计划</button>
+    </div>
+
+    <div class="askbox">
+      <div class="askrow">
+        <div class="fakeinput" id="fakeinput">例如：明天千岛湖钓翘嘴行不行</div>
+        <button class="iconbtn" title="语音"><i data-lucide="mic" style="width:19px"></i></button>
+        <button class="iconbtn send" onclick="ask()" title="发送"><i data-lucide="send" style="width:18px"></i></button>
+      </div>
+    </div>
+    <div class="chips">
+      <button class="chip" onclick="ask('明天几点去？')">明天几点去</button>
+      <button class="chip" onclick="ask('附近能钓吗？')">附近能钓吗</button>
+      <button class="chip" onclick="ask('用什么饵？')">用什么饵</button>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="stage" id="st1"><span class="dot"></span>在看天气</div>
+      <div class="stage" id="st2"><span class="dot"></span>在查水位和潮汐</div>
+      <div class="stage" id="st3"><span class="dot"></span>在匹配钓点与配方</div>
+    </div>
+
+    <div class="answer" id="answer">
+      <div class="verdict">
+        <span class="pill">建议去</span>
+        <span class="vtime">6:00–9:00 最佳</span>
+      </div>
+      <div class="vwhy">明天千岛湖钓翘嘴，早晨气压稳、风小；午后风大转 4 级。</div>
+      <div class="conf"><i data-lucide="info" style="width:14px"></i>把握：中 · 缺水温实测</div>
+      <div class="sect">
+        <div class="lab">依据</div>
+        <div class="erow"><span class="k">气压</span><span class="v">1008 hPa</span><span class="t up">24h 降 3 · 影响小</span></div>
+        <div class="erow"><span class="k">潮汐</span><span class="v">19:42 低潮</span><span class="t">今日实测</span></div>
+        <div class="erow"><span class="k">风</span><span class="v">东南 2 级</span><span class="t down">午后 4 级</span></div>
+      </div>
+      <div class="acts">
+        <button class="btn primary" onclick="savePlan()"><i data-lucide="bookmark" style="width:17px"></i>保存为计划</button>
+        <button class="btn ghost">改条件</button>
+      </div>
+    </div>
+
+    <div class="sectlab">今日实况 <span class="rt">10:00 更新</span></div>
+    <div class="grid6">
+      <div class="mcell"><div class="mk"><i data-lucide="cloud-sun" style="width:13px"></i>天气</div><div class="mv">18<small>℃ 晴</small></div><div class="mt">10:00 更新</div></div>
+      <div class="mcell"><div class="mk"><i data-lucide="thermometer" style="width:13px"></i>水温</div><div class="mv">19<small>℃</small></div><div class="mt">推算</div></div>
+      <div class="mcell"><div class="mk"><i data-lucide="waves" style="width:13px"></i>潮汐</div><div class="mv">19:42</div><div class="mt">低潮</div></div>
+      <div class="mcell"><div class="mk"><i data-lucide="droplets" style="width:13px"></i>温湿度</div><div class="mv">65<small>%</small></div><div class="mt">舒适</div></div>
+      <div class="mcell"><div class="mk"><i data-lucide="leaf" style="width:13px"></i>季节</div><div class="mv">深秋</div><div class="mt">霜降前后</div></div>
+      <div class="mcell"><div class="mk"><i data-lucide="wind" style="width:13px"></i>风</div><div class="mv">东南<small> 2级</small></div><div class="mt warn">午后转 4 级</div></div>
+    </div>
+
+    <div class="slots">
+      <div class="sh2">AI 最佳时段</div>
+      <div class="slotrow"><span class="tm">06:00–09:00</span><span class="bar"><i style="left:0;width:35%"></i></span><span class="tag good">适宜</span></div>
+      <div class="slotrow"><span class="tm">16:00–19:00</span><span class="bar"><i style="left:70%;width:30%"></i></span><span class="tag good">适宜</span></div>
+      <div class="slotrow"><span class="tm">12:00–14:00</span><span class="bar"><i class="bad" style="left:42%;width:22%"></i></span><span class="tag bad">不宜</span></div>
+    </div>
+
+    <div class="sectlab">钓点 · 按今日条件</div>
+    <div class="wrow">
+      <div class="wi"><i data-lucide="map-pin" style="width:19px"></i></div>
+      <div><div class="wt">千岛湖 · 东岸湾口</div><div class="wm">12km · 背风 · 近30天渔获 ×3</div></div>
+      <div class="wv">适合<div class="wl">点开看地图</div></div>
+    </div>
+    <div class="wrow">
+      <div class="wi"><i data-lucide="map-pin" style="width:19px"></i></div>
+      <div><div class="wt">太湖 · 北岸铧尖</div><div class="wm">18km · 水深 · 近30天渔获 ×1</div></div>
+      <div class="wv warn">一般<div class="wl">记录少</div></div>
+    </div>
+    <div style="height:10px"></div>
+  </div>
+
+  <!-- ═══════════ 我（push） ═══════════ -->
+  <div class="push" id="me">
+    <div class="dhead">
+      <button class="back" onclick="closeMe()"><i data-lucide="arrow-left" style="width:22px"></i></button>
+      我
+    </div>
+    <div class="meid">
+      <div class="mavatar">钓</div>
+      <div><div class="nm">钓友 · 本机模式</div><div class="tag">数据只存在这台设备上</div></div>
+    </div>
+    <div class="sectlab">我的出钓</div>
+    <div class="group">
+      <div class="grow">出钓分析<span class="rv">样本不足，拍 3 条后解锁 <i data-lucide="chevron-right" style="width:16px"></i></span></div>
+      <div class="grow">常用水域<span class="rv">千岛湖 · 太湖 <i data-lucide="chevron-right" style="width:16px"></i></span></div>
+      <div class="grow">偏好（钓法/目标鱼）<span class="rv">台钓 · 鲫鱼 <i data-lucide="chevron-right" style="width:16px"></i></span></div>
+    </div>
+    <div class="sectlab">其他</div>
+    <div class="group">
+      <div class="grow">数据来源与免责<span class="rv"><i data-lucide="chevron-right" style="width:16px"></i></span></div>
+      <div class="grow">关于鱼渔娱<span class="rv">v5.4 原型 <i data-lucide="chevron-right" style="width:16px"></i></span></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ 图鉴详情（push） ═══════════ -->
+  <div class="push" id="detail">
+    <div class="dhead">
+      <button class="back" onclick="closeDetail()"><i data-lucide="arrow-left" style="width:22px"></i></button>
+      鲫鱼 · 10/19 千岛湖
+    </div>
+    <div class="hero-img"><i data-lucide="fish"></i></div>
+
+    <div class="dsec">
+      <div class="dh"><i data-lucide="book-open" style="width:14px"></i>这条鱼的一切信息 · AI 识别 94%
+        <span class="more">鱼种百科 ›</span></div>
+      <div class="factrow"><span class="fk">习性</span><span class="fv">底层栖食 · 喜温怕惊</span></div>
+      <div class="factrow"><span class="fk">分布</span><span class="fv">全国淡水流域</span></div>
+      <div class="factrow"><span class="fk">季节</span><span class="fv">深秋至初冬最好钓</span></div>
+      <div class="factrow"><span class="fk">参考尺寸</span><span class="fv">42cm（估算，可改）</span></div>
+    </div>
+
+    <div class="dsec">
+      <div class="dh"><i data-lucide="flask-conical" style="width:14px"></i>钓它的方法和装备
+        <span class="more">渔 · 配方详情 ›</span></div>
+      <div class="factrow"><span class="fk">配方</span><span class="fv">腥香拉饵 · 实测 12 次</span></div>
+      <div class="factrow"><span class="fk">线组</span><span class="fv">1.0 主线 + 0.4 子线</span></div>
+      <div class="factrow"><span class="fk">窗口</span><span class="fv">6:00–8:30（你的历史最优）</span></div>
+    </div>
+
+    <div class="dsec">
+      <div class="dh"><i data-lucide="map-pin" style="width:14px"></i>去哪里钓
+        <span class="more">地图 ›</span></div>
+      <div class="factrow"><span class="fk">钓点</span><span class="fv">千岛湖 · 东岸湾口</span></div>
+      <div class="factrow"><span class="fk">当时天气</span><span class="fv">18℃ · 1010hPa · 东南 2 级</span></div>
+    </div>
+
+    <div class="dsec read">
+      <div class="dh" style="color:var(--primary-ink);font-weight:700"><i data-lucide="sparkles" style="width:14px"></i>AI 解读</div>
+      <div class="concl">赢在窗口，不饵</div>
+      <div class="frow"><span class="ftag up">有利</span><div><b>时段</b><div class="fd">6 点到，正压气压拐点前，鱼口开在前 2 小时</div></div></div>
+      <div class="frow"><span class="ftag up">有利</span><div><b>钓点</b><div class="fd">背风湾口 · 近 30 天渔获 ×3</div></div></div>
+      <div class="frow"><span class="ftag mid">中性</span><div><b>饵料</b><div class="fd">腥香拉饵（实测 12 次）</div></div></div>
+      <div class="hist">你的历史：<b>6:00–8:30 出钓 3 次全部有鱼获</b>；14:00 后出钓 4 次全空军。</div>
+      <div class="aitag"><i data-lucide="info" style="width:13px"></i>基于你的 7 条记录 · AI 推断仅供参考</div>
+      <button class="btn primary" onclick="closeDetail();tab(2)">按这个窗口再约一次</button>
+    </div>
+
+    <div class="dsec">
+      <div class="social" style="border-top:none;padding-top:0">
+        <button onclick="like(this)"><i data-lucide="heart" style="width:17px"></i>赞 8</button>
+        <button><i data-lucide="message-circle" style="width:17px"></i>评论 2</button>
+        <button><i data-lucide="share-2" style="width:17px"></i>转发给钓友</button>
+        <span class="sp">已公开到图鉴</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════ 内容页（push，视频在此播放） ═══════════ -->
+  <div class="push" id="content">
+    <div class="dhead">
+      <button class="back" onclick="closeContent()"><i data-lucide="arrow-left" style="width:22px"></i></button>
+      <span id="ct-area">饵料</span>
+    </div>
+    <div class="ctmedia" id="ct-media"></div>
+    <div class="ctbody">
+      <div class="ut" id="ct-title"></div>
+      <div class="umeta" id="ct-meta"></div>
+      <div class="srcline" id="ct-src"></div>
+      <div class="ctdesc" id="ct-desc"></div>
+    </div>
+    <div class="dsec">
+      <div class="dh"><i data-lucide="list-checks" style="width:14px"></i>结构化要点 · 我们整理</div>
+      <div id="ct-pts"></div>
+    </div>
+    <div class="dsec">
+      <div class="dh"><i data-lucide="badge-check" style="width:14px"></i>实测验证</div>
+      <div id="ct-test"></div>
+      <div class="aitag"><i data-lucide="info" style="width:13px"></i>基于站内关联渔获 · AI 推断仅供参考</div>
+    </div>
+    <div class="acts2">
+      <button class="btn primary" onclick="toast('已记为有用 · 实测信号+1')"><i data-lucide="check-circle" style="width:17px"></i>实测有用</button>
+      <button class="btn ghost" onclick="like(this)"><i data-lucide="heart" style="width:16px"></i>赞 <span id="ct-l">0</span></button>
+    </div>
+  </div>
+  <!-- ═══════════ 发布即所得 Sheet ═══════════ -->
+  <div class="mask" id="capmask" onclick="closeCap()"></div>
+  <div class="sheet" id="capsheet">
+    <div class="sh">识别完成 · 百科/配方/钓点已配好
+      <button class="x" onclick="closeCap()"><i data-lucide="x" style="width:20px"></i></button>
+    </div>
+    <div class="caphead" style="margin-top:12px">
+      <i data-lucide="sparkles" style="width:15px"></i>
+      拍一条，还你它的全部世界
+      <span class="sp">1.4s</span>
+    </div>
+
+    <div class="relb" id="rb1">
+      <div class="rk"><i data-lucide="book-open" style="width:14px"></i>① 这条鱼的一切信息</div>
+      <div class="rvv">鲫鱼 <span style="font-size:12px;color:#464FD8;background:#EEF0FF;padding:1px 6px;border-radius:7px">AI 94%</span><br>
+        <small>习性 · 分布 · 季节 · 做法 已生成</small></div>
+      <span class="go">看鱼种百科 <i data-lucide="chevron-right" style="width:13px"></i></span>
+    </div>
+    <div class="relb" id="rb2">
+      <div class="rk"><i data-lucide="flask-conical" style="width:14px"></i>② 钓它的方法和装备</div>
+      <div class="rvv">腥香拉饵 + 1.0 主线 0.4 子线<br><small>按 台钓·野钓·水库 自动匹配</small></div>
+      <span class="go">看配方与线组 <i data-lucide="chevron-right" style="width:13px"></i></span>
+    </div>
+    <div class="relb" id="rb3">
+      <div class="rk"><i data-lucide="map-pin" style="width:14px"></i>③ 去哪里钓的关联</div>
+      <div class="rvv">千岛湖 · 东岸湾口<br><small>GPS · 当时 18℃ 1009hPa 东南 2 级</small></div>
+      <span class="go">看钓点与当时天气 <i data-lucide="chevron-right" style="width:13px"></i></span>
+    </div>
+
+    <div class="capgrid">
+      <div class="cap"><div class="ck">参考尺寸</div><div class="cv">约 32cm<span class="edit">可改</span></div></div>
+      <div class="cap"><div class="ck">时间</div><div class="cv">今天 16:42<small> 自动</small></div></div>
+    </div>
+    <div class="capnote"><i data-lucide="shield-check" style="width:13px;flex:none;margin-top:1px"></i>默认存入「我的图鉴」，可选择公开；AI 识别结果仅供参考，可修改。</div>
+    <button class="btn primary" onclick="saveCap()">存入图鉴</button>
+  </div>
+
+  <!-- ═══════════ 回填 Sheet ═══════════ -->
+  <div class="mask" id="mask" onclick="closeSheet()"></div>
+  <div class="sheet" id="sheet">
+    <div class="sh">明天 · 千岛湖 · 翘嘴
+      <button class="x" onclick="closeSheet()"><i data-lucide="x" style="width:20px"></i></button>
+    </div>
+    <div class="q">
+      <div class="qt">钓到了吗？</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this)">钓到了</button>
+        <button class="opt" onclick="pick(this)">空军</button>
+        <button class="opt" onclick="pick(this)">没去</button>
+      </div>
+    </div>
+    <div class="q">
+      <div class="qt">用的是这套配方吗？</div>
+      <div class="opts">
+        <button class="opt" onclick="pick(this)">是</button>
+        <button class="opt" onclick="pick(this)">改了饵</button>
+        <button class="opt" onclick="pick(this)">没用</button>
+      </div>
+    </div>
+    <button class="addphoto"><i data-lucide="camera" style="width:17px"></i>钓到了？拍一张，直接生成图鉴卡</button>
+    <button class="btn primary" onclick="saveBackfill()">保存</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ═══════════ TabBar：鱼 / 渔 / 娱 ═══════════ -->
+  <div class="tabbar">
+    <button class="tab on" id="t0" onclick="tab(0)"><i data-lucide="fish"></i>鱼</button>
+    <button class="tab" id="t1" onclick="tab(1)"><i data-lucide="waves"></i>渔</button>
+    <button class="tab" id="t2" onclick="tab(2)"><i data-lucide="sparkles"></i>娱</button>
+  </div>
+</div>
+
+<script>
+function icons(){ if(window.lucide) lucide.createIcons(); }
+window.addEventListener('load', ()=>{ icons(); setTimeout(icons, 300); });
+
+const screens=['s-fish','s-skill','s-fun'];
+function tab(i){
+  screens.forEach((s,k)=>document.getElementById(s).classList.toggle('on',k===i));
+  [0,1,2].forEach(k=>document.getElementById('t'+k).classList.toggle('on',k===i));
+  closeDetail(); closeMe(); closeContent();
+}
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2400);
+}
+function openMe(){document.getElementById('me').classList.add('on');icons();}
+function closeMe(){document.getElementById('me').classList.remove('on');}
+function pickOne(btn,sel){ [...document.querySelectorAll(sel)].forEach(b=>b.classList.remove('on')); btn.classList.add('on'); }
+const AREA_NAMES={'a-bait':'饵料','a-line':'线漂','a-rod':'竿轮','a-gear':'周边','a-skill':'技法'};
+let curSort='t';
+function area(btn,id){
+  pickOne(btn,'.famtab');
+  document.querySelectorAll('.arealist').forEach(l=>l.classList.toggle('on',l.id===id));
+  document.querySelector('#arealabel .sname').textContent=AREA_NAMES[id];
+  sortList(curSort);
+  icons();
+}
+const CONTENTS={
+ c1:{area:'饵料',type:'v',src:'https://open.douyin.com/player/video?vid=7504676699745815845&autoplay=0',orig:'https://www.douyin.com/video/7504676699745815845',plat:'dy',pn:'抖音',
+  desc:'老三样是野钓鲫鱼最稳的入门配方，视频演示三步开饵的水比和状态判断。',
+  pts:[['配方','蓝鲫 : 速攻 : 九一八 = 1 : 1 : 1'],['水比','1 : 0.9，静置 3 分钟'],['状态','拉丝出丝即停，勿过度揉打']],
+  test:'实测 14 次 · 9 次上鱼'},
+ c2:{area:'饵料',type:'i',cnt:'1/3',orig:'',plat:'',pn:'',
+  desc:'搓饵守底、拉饵诱钓兼顾、散炮散落诱鱼——按鱼情和水深选状态。',
+  pts:[['搓饵','底层大鱼 · 走水稳'],['拉饵','鲫鱼 · 快节奏作钓'],['散炮','黑坑 · 快速诱鱼']],
+  test:'实测 12 次 · 8 次上鱼'},
+ c3:{area:'饵料',type:'v',src:'https://player.bilibili.com/player.html?bvid=BV1sP411r74w&autoplay=0&danmaku=0&high_quality=1',orig:'https://www.bilibili.com/video/BV1sP411r74w/',plat:'bl',pn:'B站',
+  desc:'新手第一课：状态比配方更重要，视频慢动作演示开饵手法。',
+  pts:[['开饵顺序','先干料后加水'],['揉打','15-30 秒成团'],['静置','3-5 分钟出丝']],
+  test:'实测 9 次 · 6 次上鱼'},
+ c4:{area:'饵料',type:'i',cnt:'',orig:'',plat:'',pn:'',
+  desc:'野钓三小时的窝量参考：打多了死窝，打少了聚不住。',
+  pts:[['首窝','酒米 200-300g'],['补窝','每 40 分钟一小把'],['黑坑','按坑规，禁窝区不打']],
+  test:'实测 8 次 · 5 次上鱼'},
+ c5:{area:'饵料',type:'i',cnt:'',orig:'',plat:'',pn:'',
+  desc:'秋季野钓鲫鱼主力配方，腥香平衡不招小杂鱼。',
+  pts:[['配方','腥饵 60% + 香饵 40%'],['水比','1 : 1'],['适用','深秋 · 水库 · 野钓']],
+  test:'实测 5 次 · 3 次上鱼'},
+ l1:{area:'线漂',type:'v',src:'https://player.bilibili.com/player.html?bvid=BV1Vt411c754&autoplay=0&danmaku=0&high_quality=1',orig:'https://www.bilibili.com/video/BV1Vt411c754/',plat:'bl',pn:'B站',
+  desc:'浮标语言是台钓抓口的核心，合集从调漂到 23 种漂相逐个讲。',
+  pts:[['入门','调四钓二'],['抓口','下顿有力即扬竿'],['合集','44 集 · 程宁（98 钓王）']],
+  test:'实测 7 次 · 4 次上鱼'},
+ l2:{area:'线漂',type:'i',cnt:'1/3',orig:'',plat:'',pn:'',
+  desc:'三步调漂：粗找底 → 半水调目 → 挂饵钓目。',
+  pts:[['第一步','铅皮粗找底'],['第二步','半水调 4 目'],['第三步','挂饵钓 2 目']],
+  test:'实测 6 次 · 4 次上鱼'},
+ l3:{area:'线漂',type:'i',cnt:'',orig:'',plat:'',pn:'',
+  desc:'吃铅按竿长和水深选，宁大勿小好抛投。',
+  pts:[['3.6m 竿','1.5-2.0g'],['4.5m 竿','2.0-2.5g'],['深水','加 0.5g']],
+  test:'实测 4 次 · 2 次上鱼'},
+ r1:{area:'竿轮',type:'i',cnt:'',orig:'',plat:'',pn:'',
+  desc:'野钓泛用入门轮组：2500 型配 1.5 号 PE，小翘嘴鲈鱼都够用。',
+  pts:[['轮','2500 型纺车轮'],['线','1.5 号 PE + 2 号碳前导'],['竿','ML 调 1.8-2.1m']],
+  test:'实测 3 次 · 2 次上鱼'},
+ r2:{area:'竿轮',type:'i',cnt:'',orig:'',plat:'',pn:'',
+  desc:'竿长决定钓远和观漂精度，新手水库建议 3.6m 起步。',
+  pts:[['3.6m','近岸 · 精准'],['4.5m','钓远 · 大水面'],['调性','28 调通用']],
+  test:'实测 2 次 · 1 次上鱼'},
+ g1:{area:'周边',type:'i',cnt:'',orig:'',plat:'',pn:'',
+  desc:'黑坑规整选钓箱，野钓长坐选钓椅，轻便出行马扎 + 支架。',
+  pts:[['黑坑','钓箱（带伞孔）'],['野钓长坐','钓椅'],['轻装','马扎 + 支架']],
+  test:'实测 4 次 · 3 次上鱼'},
+ g2:{area:'周边',type:'i',cnt:'',orig:'',plat:'',pn:'',
+  desc:'看漂选蓝光，走位选白光，流明够用即可别迷信高参数。',
+  pts:[['看漂','蓝光 10W 内'],['走位','白光可调'],['续航','≥ 5 小时']],
+  test:'实测 2 次 · 1 次上鱼'},
+ s1:{area:'技法',type:'v',src:'https://player.bilibili.com/player.html?bvid=BV1nY5v6BEaq&autoplay=0&danmaku=0&high_quality=1',orig:'https://www.bilibili.com/video/BV1nY5v6BEaq/',plat:'bl',pn:'B站',
+  desc:'第一次去钓鱼照着做：绑线 → 找底 → 调漂 → 开饵 → 抛竿。',
+  pts:[['顺序','装备 → 线组 → 调漂 → 饵料'],['关键','找底和调漂'],['形式','合集 · 分段讲解']],
+  test:'实测 5 次 · 3 次上鱼'},
+ s2:{area:'技法',type:'i',cnt:'',orig:'',plat:'',pn:'',
+  desc:'路亚炸线九成是拇指没控住线杯。',
+  pts:[['出线','拇指轻按线杯控速'],['风力','3 级以上慎抛'],['落水前','指压刹停']],
+  test:'实测 4 次 · 3 次上鱼'}
+};
+function openContent(el){
+  const d=CONTENTS[el.dataset.cid]; if(!d) return;
+  document.getElementById('ct-area').textContent=d.area;
+  const m=document.getElementById('ct-media');
+  if(d.type==='v'){
+    m.className='ctmedia';
+    m.innerHTML='<iframe class="vif" style="position:absolute;inset:0" src="'+d.src+'" allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="unsafe-url"></iframe>';
+  }else{
+    m.className='ctmedia imgph';
+    m.innerHTML='<i data-lucide="image" style="width:34px"></i>'+(d.cnt?'<span class="dur">'+d.cnt+'</span>':'');
+  }
+  document.getElementById('ct-title').textContent=el.querySelector('.ut').textContent;
+  const tags=[...el.querySelectorAll('.mtag')].map(t=>'<span class="mtag">'+t.textContent+'</span>').join('');
+  document.getElementById('ct-meta').innerHTML=tags+'<span class="st">实测 '+el.dataset.t+' · 赞 '+el.dataset.l+'</span>';
+  document.getElementById('ct-l').textContent=el.dataset.l;
+  document.getElementById('ct-src').innerHTML = d.type==='v'
+    ? '<span class="pbadge '+d.plat+'" style="position:static">'+d.pn+'</span><span class="srctxt">官方播放器 · 来自'+d.pn+'</span><a class="srclink" href="'+d.orig+'" target="_blank" rel="noopener">看原视频 <i data-lucide="external-link" style="width:13px"></i></a>'
+    : '<span class="srctxt">鱼渔娱整理 · 结构化图文</span>';
+  document.getElementById('ct-desc').textContent=d.desc;
+  document.getElementById('ct-pts').innerHTML=d.pts.map(p=>'<div class="factrow"><span class="fk">'+p[0]+'</span><span class="fv">'+p[1]+'</span></div>').join('');
+  document.getElementById('ct-test').innerHTML='<div class="factrow"><span class="fk">结果</span><span class="fv">'+d.test+'</span></div>';
+  document.getElementById('content').classList.add('on');
+  icons();
+}
+function closeContent(){document.getElementById('content').classList.remove('on');}
+function sortList(key){
+  const list=document.querySelector('.arealist.on'); if(!list) return;
+  [...list.children].sort((a,b)=>{
+    if(key==='t') return b.dataset.t-a.dataset.t;
+    if(key==='l') return b.dataset.l-a.dataset.l;
+    return a.dataset.n-b.dataset.n;
+  }).forEach(k=>list.appendChild(k));
+}
+function sortFeed(btn,key){
+  curSort=key;
+  btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  sortList(key);
+}
+function like(btn){ btn.classList.toggle('liked'); }
+/* 图鉴分段 */
+function seg(i){
+  document.getElementById('seg-mine').classList.toggle('on',i===0);
+  document.getElementById('seg-all').classList.toggle('on',i===1);
+  document.getElementById('feed-mine').style.display=i===0?'flex':'none';
+  document.getElementById('feed-all').style.display=i===1?'flex':'none';
+}
+/* 娱：判断 */
+function ask(q){
+  if(q) document.getElementById('fakeinput').textContent=q;
+  document.getElementById('answer').classList.remove('on');
+  const L=document.getElementById('loading'); L.classList.add('on');
+  ['st1','st2','st3'].forEach(id=>document.getElementById(id).classList.remove('done'));
+  setTimeout(()=>document.getElementById('st1').classList.add('done'),150);
+  setTimeout(()=>document.getElementById('st2').classList.add('done'),450);
+  setTimeout(()=>document.getElementById('st3').classList.add('done'),750);
+  setTimeout(()=>{
+    L.classList.remove('on');
+    document.getElementById('answer').classList.add('on');
+    icons();
+    document.getElementById('answer').scrollIntoView({behavior:'smooth',block:'center'});
+  },1050);
+}
+function savePlan(){ toast('已保存为计划'); }
+/* 鱼：发布即所得 */
+function openCap(){
+  document.getElementById('capmask').classList.add('on');
+  document.getElementById('capsheet').classList.add('on');
+  ['rb1','rb2','rb3'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  icons();
+  setTimeout(()=>document.getElementById('rb1').classList.add('on'),250);
+  setTimeout(()=>document.getElementById('rb2').classList.add('on'),650);
+  setTimeout(()=>document.getElementById('rb3').classList.add('on'),1050);
+}
+function closeCap(){document.getElementById('capmask').classList.remove('on');document.getElementById('capsheet').classList.remove('on');}
+let capDone=false;
+function saveCap(){
+  closeCap();
+  if(!capDone){
+    capDone=true;
+    const el=document.createElement('div');
+    el.className='fcard';
+    el.innerHTML='<div class="top"><div class="thumb"><i data-lucide="fish" style="width:26px"></i></div>'+
+      '<div class="fi"><div class="f1"><span class="fd">鲫鱼</span><span class="lv">有图</span></div>'+
+      '<div class="fm">今天 · 千岛湖 · 1 尾 · 参考 32cm</div>'+
+      '<div class="fw"><span>18℃ · 1009hPa</span><span>16:42</span><span>AI 94%</span></div></div></div>'+
+      '<div class="rel"><span>📖 百科已生成</span><span>🎣 腥香拉饵</span><span>📍 东岸湾口</span></div>';
+    document.getElementById('feed-mine').prepend(el);
+    icons();
+  }
+  toast('已存入图鉴');
+}
+/* 鱼：回填 */
+function openSheet(){document.getElementById('mask').classList.add('on');document.getElementById('sheet').classList.add('on');}
+function closeSheet(){document.getElementById('mask').classList.remove('on');document.getElementById('sheet').classList.remove('on');}
+function pick(btn){ [...btn.parentElement.children].forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); }
+function saveBackfill(){ closeSheet(); toast('记下了，下次会更准'); }
+/* 详情 */
+function openDetail(){document.getElementById('detail').classList.add('on');icons();}
+function closeDetail(){document.getElementById('detail').classList.remove('on');}
+</script>
+</body>
+</html>
